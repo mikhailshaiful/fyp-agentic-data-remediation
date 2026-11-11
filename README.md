@@ -110,11 +110,13 @@ Reproducible benchmark of autonomous remediation against a static rule-based bas
 | Fault injection (5 categories, anticipated / novel variants) | `evaluation/inject_faults.py` | `data/eval/injected_batch.csv`, `data/eval/fault_manifest.csv` |
 | Rule-based baseline + scoring | `evaluation/run_baseline.py` | `results/baseline_*.csv/json` |
 | Agent (GPT-4o-mini + sandbox) + same scoring | `evaluation/run_agent.py` | `results/agent_*.csv/json` |
+| Baseline vs agent tables, figures, McNemar test | `evaluation/compare.py` | `results/comparison/` |
 
 ```bash
 venv/bin/python -m evaluation.run_baseline
 venv/bin/python -m evaluation.run_agent --agent mock   # free harness test (no API calls)
 venv/bin/python -m evaluation.run_agent                # real agent run (OpenAI credits + Docker)
+venv/bin/python -m evaluation.compare                  # dissertation tables + figures
 ```
 
 The agent run stops without scoring if the API is unavailable, saves progress after every

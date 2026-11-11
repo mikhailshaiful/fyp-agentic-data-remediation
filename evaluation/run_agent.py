@@ -216,24 +216,30 @@ def remediate_record(agent, executor, row, error_trace, clean):
     for attempt in range(1, MAX_RETRIES + 1):
         entry = {'attempt': attempt, 'error_trace_in': current_trace, 'function': None,
                  'target_column': None, 'parameters': None, 'reasoning': None,
-                 'sandbox_status': None, 'passed': False, 'error_after': None}
+                 'sandbox_status': None, 'passed': False, 'error_after': None,
+                 'llm_s': 0.0, 'sandbox_s': 0.0, 'validation_s': 0.0}   # per-stage timing
         log.append(entry)
 
         # 1. Agent diagnosis (StopRun propagates: infrastructure, not the agent)
+        t = time.perf_counter()
         try:
             decision = agent.decide(row, current_trace)
         except StopRun:
             raise
         except Exception as e:
+            entry['llm_s'] = time.perf_counter() - t
             entry['error_after'] = f"Agent output error: {e}"
             current_trace = f"Your previous answer could not be used ({e}). Original errors: {original_trace}"
             continue
+        entry['llm_s'] = time.perf_counter() - t
         entry.update(function=decision.function_name, target_column=decision.target_column,
                      parameters=json.dumps(decision.parameters, default=str),
                      reasoning=decision.reasoning)
 
         # 2. Execution in the sandbox
+        t = time.perf_counter()
         result = executor.run(row, decision)
+        entry['sandbox_s'] = time.perf_counter() - t
         entry['sandbox_status'] = result.get('status')
 
         if result.get('status') == 'error':
@@ -256,7 +262,9 @@ def remediate_record(agent, executor, row, error_trace, clean):
         # 3. Re-validation with the SAME rules, against the batch's clean rows
         #    (so a "fix" that turns the record into a duplicate is also caught)
         cleaned = result.get('cleaned_row')
+        t = time.perf_counter()
         is_valid, new_error = validate_row(cleaned, reference=clean)
+        entry['validation_s'] = time.perf_counter() - t
         if is_valid:
             entry['passed'] = True
             status, final_row = 'resolved', cleaned
@@ -266,7 +274,11 @@ def remediate_record(agent, executor, row, error_trace, clean):
         row = cleaned            # keep partial progress for the next attempt
 
     outcome = {'status': status, 'row': final_row,
-               'seconds': time.perf_counter() - start, 'attempts': len(log)}
+               'seconds': time.perf_counter() - start, 'attempts': len(log),
+               # where the time went (answers "why is the agent slower than the baseline?")
+               'llm_s': sum(a['llm_s'] for a in log),
+               'sandbox_s': sum(a['sandbox_s'] for a in log),
+               'validation_s': sum(a['validation_s'] for a in log)}
     return outcome, log
 
 
@@ -342,7 +354,8 @@ def main():
             last = log[-1]
             print(f"  [{n:>3}/{len(todo)}] {key:<16} {outcome['status']:<10} "
                   f"attempts={outcome['attempts']}  last={last['function']}({last['target_column']})  "
-                  f"{outcome['seconds']:.1f}s")
+                  f"{outcome['seconds']:.1f}s (llm {outcome['llm_s']:.1f} / sandbox {outcome['sandbox_s']:.1f} "
+                  f"/ validate {outcome['validation_s']:.1f})", flush=True)
 
     if stopped:
         print(f"\n  STOPPED: {stopped}")

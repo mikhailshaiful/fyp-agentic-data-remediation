@@ -51,3 +51,4 @@ logs/
 # Harness-test outputs (mock agent / in-process executor) - never reported as results
 results/agent_mock_*
 results/*_local_*
+results/comparison_agent_mock/

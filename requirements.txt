@@ -9,3 +9,4 @@ streamlit
 docker
 python-dotenv
 pydantic
+matplotlib

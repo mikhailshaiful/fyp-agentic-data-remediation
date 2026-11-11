@@ -238,3 +238,41 @@ anticipated 100% correct, novel 0% correct, ~0.5 ms/record.
 - Real agent `--limit 1` → `STOPPED: OpenAI credits exhausted (429 insufficient_quota)`, 0 records saved,
   no scores written. **The real run is still blocked on credits.**
 - README: evaluation table + run commands updated.
+
+---
+
+## Session 6 — 11 Nov 2026: latency breakdown and comparison script (pre-credit work)
+
+### 6.1 Per-stage timing — `evaluation/run_agent.py`
+- Each attempt now records `llm_s`, `sandbox_s`, `validation_s`; each record sums them. Shown live
+  in the progress line and saved in `results/agent_attempts.csv`.
+- Progress lines now print immediately (`flush=True`) instead of in bursts.
+- **Why:** answers "why is the agent slower?" by separating the cost of safety (sandbox) from
+  the cost of reasoning (LLM). Must exist *before* the real run, or the split is lost.
+- **Verified (mock run, 200 records):** totals unchanged (92.0 / 71.2 / 65.5 / 53); mean per record
+  ≈ 0.58 s = sandbox 0.46 s + re-validation 0.12 s + LLM ≈ 0 (mock makes no API calls).
+
+### 6.2 New `evaluation/compare.py` — dissertation tables and figures
+| Output (`results/comparison/`) | Content |
+|---|---|
+| `table_overall` | Table 4.1 metrics, baseline vs agent, difference in pp / counts / ×latency |
+| `table_by_category`, `table_by_variant` | correct and silent corruptions per category; anticipated / novel / unrecoverable |
+| `table_latency` | mean seconds per record by stage |
+| `significance.json` | McNemar exact test on the 200 paired faults (b, c, p) |
+| `fig_accuracy_by_category`, `fig_accuracy_by_variant`, `fig_outcomes`, `fig_latency` | PNG, 200 dpi, Times font, 150 mm wide |
+| `comparison.md` | everything above in one paste-ready Markdown file |
+- Refuses to compare runs scored on different faults.
+- Colours checked with a colour-vision-deficiency validator (baseline blue / agent orange pass all
+  checks); outcome colours use status green/red/amber **plus** hatching and number labels.
+- Figure fixes after visual inspection: legible count chips on hatched bars, two-line category
+  labels, legend spacing.
+- **Verified on the mock run:** every table identical between methods, McNemar b = 0, c = 0, p = 1
+  (correct: no difference). Mock comparison output is git-ignored (`results/comparison_agent_mock/`).
+- `matplotlib` (3.11.2) added to the venv and `requirements.txt`.
+- **Theory:** paired design, McNemar's test, effect size vs p-value (study guide §6.9; viva Q14–15).
+
+### After the OpenAI top-up, the whole agent evaluation is two commands
+```bash
+venv/bin/python -m evaluation.run_agent
+venv/bin/python -m evaluation.compare
+```

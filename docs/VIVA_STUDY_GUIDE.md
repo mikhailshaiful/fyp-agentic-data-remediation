@@ -239,6 +239,24 @@ latency cost (the interim report expected higher latency as an accepted trade-of
 - **Non-determinism:** temperature 0 reduces but does not eliminate LLM variation. Report it as a
   threat; if budget allows, repeat the run and report the spread.
 
+### 6.9 ⭐ Comparing the two methods (`evaluation/compare.py`)
+- **Paired design.** Both methods repair the *same* 200 faults, so compare them fault by fault,
+  not just as two percentages.
+- **McNemar's test** (exact version) is the standard test for paired yes/no outcomes. Only the
+  *discordant* pairs carry information: *b* = faults only the baseline got right, *c* = faults
+  only the agent got right. Under H0 (equally good) each discordant fault is a coin flip, so
+  *b* ~ Binomial(*b*+*c*, 0.5); two-sided p-value from that distribution. p < 0.05 ⇒ the
+  difference is unlikely to be chance. Faults both got right (or both wrong) say nothing about
+  which is better, which is why they are ignored. Report *b*, *c* and p, not only p.
+- **Effect size matters as much as p:** say "the agent repaired X more faults (+Y pp)", and
+  which categories drove it (by-category table).
+- **Latency breakdown** per record: LLM decision / sandbox execution / re-validation. The mock
+  run already shows the fixed overhead: sandbox ≈ 0.46 s (container start-up), re-validation
+  ≈ 0.12 s; the real run adds the LLM time on top. This separates the cost of *safety*
+  (sandbox) from the cost of *intelligence* (LLM).
+- **Figures are colour-blind safe:** palette checked with a CVD validator; red/green outcomes
+  also carry hatching and number labels, so they read in black-and-white print.
+
 ---
 
 ## 7. Sandbox security
@@ -303,6 +321,10 @@ re-validation and accuracy scoring exist.
     buys generalisation; break it down into LLM time vs sandbox time (§6.8).
 13. **What happened when the API failed?** — The harness stops without scoring, so outages are never
     counted as agent errors; progress is saved and resumed (§6.8).
+14. **Is the difference statistically significant?** — McNemar's exact test on the paired
+    faults; give b, c and p, plus the effect size in percentage points (§6.9).
+15. **Why is the agent slower, and is it worth it?** — Latency breakdown: sandbox start-up is the
+    price of safety, LLM time the price of reasoning; weigh against silent corruptions avoided (§6.9).
 
 ---
 
