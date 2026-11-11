@@ -368,3 +368,16 @@ status colours + hatching + labels). No mock data is used in any figure.
   2. Equations 3.2 and 3.4 showed "Auto − resolution", because Word's equation editor read the hyphens as minus
      signs. They are now non-breaking hyphens.
   3. Reference [5] (Sambasivan et al.) had doubled quotation marks. The inner quote is now in single quotes.
+
+## Session 8 — 12 Nov 2026: hand-over of the dissertation to manual editing
+- From 12 Nov 2026, **the student edits `Dissertation_22006311.docx` in Word** (with Track Changes on), for example
+  to add signatures. That file is now the master copy and is never regenerated.
+- `build.js` now writes to `render/Dissertation_22006311_generated.docx` instead of the master. An accidental
+  rebuild therefore cannot overwrite the student's edits, and the generated file stays as Claude's original draft
+  for comparison.
+- `render.sh` no longer rebuilds anything. It copies the master to a temporary file, has Word update the
+  TOC/List of Figures/List of Tables in the copy, exports the PDF and deletes the copy. The master is never
+  opened, saved or closed by the script. It exports the last *saved* version. Not yet test-run, to avoid
+  interrupting the student's Word session.
+- Future changes (agent results in Ch 4.4–4.5, the abstract and Ch 5) are typed into the master copy directly,
+  replacing the yellow [PENDING] markers, and only while Word does not have the file open with unsaved changes.
