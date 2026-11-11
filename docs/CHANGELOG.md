@@ -4,7 +4,8 @@ Every change made to the project, **what** changed, **why**, and **how it was ve
 Newest session at the bottom. Kept up to date at the end of every working session.
 
 **How to see the exact line-by-line changes**
-- From Session 3 onward, every change is a Git commit. In Antigravity: open the **Source Control**
+- From Session 3 onward, every change is a Git commit. In **VS Code** (open the whole `FYP` folder; the installed
+  Antigravity 2.x is an agent hub and hands files to VS Code): open the **Source Control**
   panel (branch icon, left bar) → **Graph / Commits** → click a commit → click a file to see a
   side-by-side diff. On GitHub: repository → **Commits**.
 - Session 2 happened *before* Git was set up, so its changes are inside the first commit
@@ -202,3 +203,36 @@ anticipated 100% correct, novel 0% correct, ~0.5 ms/record.
 - Before: only keys that were *clean in this run* were replaced, so 28 rows quarantined under the new
   rules lingered from earlier runs. After: all batch keys are deleted first, then clean rows inserted.
 - **Verified:** DAG in Airflow → 924 rows, 924 distinct keys.
+
+---
+
+## Session 5 — 11 Nov 2026: agent evaluation harness
+
+### 5.1 Live viewing switched to VS Code
+- The installed Antigravity (v2.31) is an AI-agent hub with no editor or Source Control panel of its
+  own; opening a file from it hands the file to VS Code. VS Code (whole `FYP` folder open) is now the
+  live viewer: every new or edited file is opened there as it is written, and uncommitted changes
+  appear in its **Source Control** panel. Header of this log corrected.
+
+### 5.2 New `evaluation/run_agent.py` (written in four visible stages)
+| Part | What it does |
+|---|---|
+| Inputs + gate | loads the *same* ground truth, injected batch and manifest; same validation gate (1,840 clean / 200 quarantined) |
+| Agents | `OpenAIAgent` = production prompt/model from `agent/diagnoser.py`; `MockAgent` = scripted stand-in, harness test only |
+| Executors | `SandboxExecutor` = production `run_in_sandbox` (default); `LocalExecutor` = in-process, debugging only |
+| Retry loop | agent → sandbox → re-validate against the batch's clean rows → feed error back, max 3 attempts; same drop-safety rule as production |
+| Main | progress saved per record (`data/eval/<method>_progress.jsonl`) and resumed; attempts log + run info; scoring via `evaluation/scoring.py` |
+- **Fail-stop:** no credits / no network / no Docker ⇒ run stops, nothing scored (an outage is not an agent failure).
+- Evaluation runs log to `results/`, **not** to the live `audit_log`, so the dashboard is not polluted.
+- **Theory:** controlled experiment, test doubles, differential testing, fail-stop, checkpointing (study guide §6.8).
+
+### 5.3 Verification
+- `--agent mock --limit 5` → 5/5 resolved through the real Docker sandbox (~0.4 s each).
+- `--agent mock` full run (200 records, 232 decisions): **identical totals to the baseline**
+  (auto-resolution 92.0%, accuracy 71.2%, end-to-end 65.5%, 53 silent corruptions, 0 false positives),
+  as expected because the script mirrors the baseline rules → the two harnesses measure identically.
+  Mean latency 523 ms/record (sandbox start + re-validation; baseline in-process 0.5 ms).
+  Mock outputs are git-ignored (`results/agent_mock_*`) so they cannot be mistaken for agent results.
+- Real agent `--limit 1` → `STOPPED: OpenAI credits exhausted (429 insufficient_quota)`, 0 records saved,
+  no scores written. **The real run is still blocked on credits.**
+- README: evaluation table + run commands updated.

@@ -109,10 +109,16 @@ Reproducible benchmark of autonomous remediation against a static rule-based bas
 | Stage 0 ground truth | `evaluation/stage0_ground_truth.py` | `results/stage0_report.csv`, `data/eval/ground_truth.csv` |
 | Fault injection (5 categories, anticipated / novel variants) | `evaluation/inject_faults.py` | `data/eval/injected_batch.csv`, `data/eval/fault_manifest.csv` |
 | Rule-based baseline + scoring | `evaluation/run_baseline.py` | `results/baseline_*.csv/json` |
+| Agent (GPT-4o-mini + sandbox) + same scoring | `evaluation/run_agent.py` | `results/agent_*.csv/json` |
 
 ```bash
 venv/bin/python -m evaluation.run_baseline
+venv/bin/python -m evaluation.run_agent --agent mock   # free harness test (no API calls)
+venv/bin/python -m evaluation.run_agent                # real agent run (OpenAI credits + Docker)
 ```
+
+The agent run stops without scoring if the API is unavailable, saves progress after every
+record, and resumes when re-run.
 
 All components share one validation module, `quality/validation.py` (Great Expectations
 suite `retail_quality_suite` + batch duplicate check), so the pipeline, the agent and

@@ -215,6 +215,30 @@ Detection 100%, 0 false positives · auto-resolution 92.0% · repair accuracy 71
 unexpected — and fail *silently*. The agent run will test whether it closes that gap, at what
 latency cost (the interim report expected higher latency as an accepted trade-off).
 
+### 6.8 ⭐ The agent evaluation harness (`evaluation/run_agent.py`)
+- **One independent variable.** Same batch, same validation gate, same transformation library,
+  same scoring code; only the *decision-maker* changes (fixed rules vs LLM). This is what makes
+  the comparison a **controlled experiment** rather than two unrelated demos.
+- **Harness validation with a test double.** A scripted *mock agent* (no LLM) runs through the
+  real sandbox, re-validation, retries and scoring. Because its choices mirror the baseline rules,
+  it should score like the baseline, and it did, **exactly** (92.0% / 71.2% / 65.5% / 53 silent).
+  This is a *differential test*: two independent code paths agree, so a difference in the real
+  agent run can be attributed to the agent, not to measurement code. Mock results are kept out of
+  Git so they can never be mistaken for agent results.
+- **Fail-stop on infrastructure failure.** No credits / no network ⇒ the run **stops and writes no
+  scores**. Counting an API outage as "agent failed to fix" would be a *measurement error*
+  (construct validity). An unusable answer from the LLM, by contrast, *is* the agent's failure and
+  costs an attempt.
+- **Checkpointing / resumability.** Every finished record is saved immediately; a re-run skips them.
+  Saves money and makes long runs robust (same idea as idempotency, §4.2).
+- **Explainability.** Every attempt is logged with the function, parameters and the LLM's
+  *reasoning* (`results/agent_attempts.csv`), which supports qualitative analysis in the dissertation.
+- **Latency is not like-for-like by design.** Baseline: in-process (~0.5 ms). Agent: LLM call +
+  Docker container start (~0.3–0.5 s alone) + re-validation. The interim report accepted this; say
+  which share is LLM vs sandbox when you report it.
+- **Non-determinism:** temperature 0 reduces but does not eliminate LLM variation. Report it as a
+  threat; if budget allows, repeat the run and report the spread.
+
 ---
 
 ## 7. Sandbox security
@@ -273,6 +297,12 @@ re-validation and accuracy scoring exist.
 9. **Why did you remove native messiness instead of repairing it?** — Without known true values, accuracy cannot be measured (§2.3).
 10. **What would you do next?** — More fault types and datasets, schema drift (out of scope), freeform
     code with formal verification, multi-agent roles (AI Committee, Vallabhaneni et al., 2025 ✔), human-in-the-loop review of escalations.
+11. **How do you know your evaluation code is correct?** — Mock-agent differential test: identical
+    decisions gave identical scores through both harnesses (§6.8).
+12. **Isn't comparing latency unfair to the agent?** — Yes, deliberately reported, not hidden: it
+    buys generalisation; break it down into LLM time vs sandbox time (§6.8).
+13. **What happened when the API failed?** — The harness stops without scoring, so outages are never
+    counted as agent errors; progress is saved and resumed (§6.8).
 
 ---
 
