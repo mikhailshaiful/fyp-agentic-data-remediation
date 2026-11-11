@@ -352,3 +352,19 @@ status colours + hatching + labels). No mock data is used in any figure.
 - **Word rendering/page count.** Word (and Pages) showed a dialog that blocked automation, so the TOC page numbers
   and the exact page count were not yet checked. Estimate: about 46–47 pages from Ch 1 to the References, which leaves
   about 3–4 pages for the agent results under the 50-page limit, so trimming may be needed.
+
+### 7.8 Rendering verified in Word (follow-up to 7.7)
+- `render.sh` now runs end to end. Two AppleScript fixes: close any open copy with a tolerant `whose name contains`
+  clause, and update the three tables of contents (TOC, List of Figures, List of Tables) by index, twice.
+- **Page count measured:** 57 PDF pages in total. Front matter i–x; Chapters 1–5 on pages 1–35; References on
+  pages 36–41; Appendices on 42–46. **41 of the 50 allowed pages are used**, leaving about 9 pages for the agent
+  results (the earlier estimate of 46–47 was too pessimistic).
+- **Measured against the guideline:** left margin 40.0 mm, right margin 25 mm, page numbers bottom centre, roman
+  numerals in the front matter and arabic from Chapter 1.
+- **Fixes made after checking the rendered pages:**
+  1. Chapters 2–5 started 25 mm from the top instead of 50 mm, because Word drops "space before" after a page
+     break. Each chapter now begins with an exact-height 25 mm spacer paragraph, and all five chapters measure
+     50.1 mm (`lib.js` `chapter()`).
+  2. Equations 3.2 and 3.4 showed "Auto − resolution", because Word's equation editor read the hyphens as minus
+     signs. They are now non-breaking hyphens.
+  3. Reference [5] (Sambasivan et al.) had doubled quotation marks. The inner quote is now in single quotes.
