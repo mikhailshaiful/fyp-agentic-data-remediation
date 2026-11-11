@@ -2,6 +2,8 @@
 
 **Final Year Project — Mikhail Shaiful (22006311)**
 
+Repository: https://github.com/mikhailshaiful/fyp-agentic-data-remediation (private)
+
 An autonomous, AI-powered data quality remediation pipeline that uses LLM agents to diagnose and fix corrupted data records within a secure sandboxed environment.
 
 ## Architecture
@@ -25,7 +27,7 @@ Raw Data (Online Retail II)
 | `dags/ingest_validate_route.py` | Airflow DAG — extracts batches, validates, routes clean/corrupted records |
 | `agent/diagnoser.py` | LLM agent using GPT-4o-mini with structured Pydantic output |
 | `agent/remediation_loop.py` | Retry loop — diagnose → sandbox fix → re-validate → audit log |
-| `sandbox/executor.py` | Receives transformation commands via stdin, executes safely |
+| `sandbox/executor.py` | Receives the transformation request via the `SANDBOX_PAYLOAD` env var, executes it inside the container |
 | `sandbox/transformation_library.py` | 5 constrained functions: strip-and-cast, regex-replace, type-coerce, null-impute, deduplicate |
 | `dashboard/app.py` | Streamlit dashboard with KPIs and audit trail |
 | `db/init.sql` | PostgreSQL schema for `clean_data` and `audit_log` tables |
@@ -53,9 +55,13 @@ Raw Data (Online Retail II)
 
 1. **Clone and configure:**
    ```bash
+   git clone https://github.com/mikhailshaiful/fyp-agentic-data-remediation.git
+   cd fyp-agentic-data-remediation
    cp .env.example .env
    # Add your OpenAI API key to .env
    ```
+   Then download the dataset (not stored in the repo, see **Dataset** below) and place
+   `online_retail_II.xlsx` in `data/raw/`.
 
 2. **Start all services:**
    ```bash
@@ -78,8 +84,10 @@ Raw Data (Online Retail II)
 
 ## Dataset
 
-UCI Online Retail II dataset — ~500k transactional records from a UK-based online retailer (2009–2011).
+UCI Online Retail II dataset — ~1.07 million transaction line items from a UK-based online retailer (Dec 2009 – Dec 2011), in two yearly sheets.
 
+The dataset is not committed to this repository (45 MB). Download it from the UCI Machine Learning Repository:
+https://archive.ics.uci.edu/dataset/502/online+retail+ii, unzip it, and place `online_retail_II.xlsx` in `data/raw/`.
 ## Security Model
 
 - Transformations execute inside isolated Docker containers

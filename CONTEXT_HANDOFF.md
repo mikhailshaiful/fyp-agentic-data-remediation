@@ -174,3 +174,9 @@ Ran every component live. Found and fixed:
 Verified: DAG runs twice in Airflow → 952 rows both times; sandbox runs a real fix in ~1s; hanging regex killed at 10s with 0 leftover containers; dashboard shows the new KPIs.
 Then cleared audit_log (288 old Sep API_ERROR rows backed up to `db/backups/audit_log_before_clear_2026-11-11.csv`).
 Still open: OpenAI credits exhausted; fault injection, baseline and metrics (Objective 3) not built.
+
+### Session 3 (11 Nov 2026): Git + GitHub
+- Private repo: https://github.com/mikhailshaiful/fyp-agentic-data-remediation (branch `main`)
+- Commits use the GitHub noreply email (not personal Gmail).
+- `.gitignore` excludes `.env`, `FYP docs/` (signed forms), `db/backups/`, generated `data/` CSVs, the dataset, Excel `~$` lock files.
+- Workflow from now on: commit after each piece of work (fault injection, baseline, evaluation) so the history shows real progress. Never backdate commits.
