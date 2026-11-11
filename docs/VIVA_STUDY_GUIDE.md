@@ -326,6 +326,17 @@ re-validation and accuracy scoring exist.
 15. **Why is the agent slower, and is it worth it?** — Latency breakdown: sandbox start-up is the
     price of safety, LLM time the price of reasoning; weigh against silent corruptions avoided (§6.9).
 
+16. **Your loop retries, but LLMs can't self-correct, can they?** — Not *intrinsically* (Huang et al., 2024);
+    ours gets external feedback from the validation rules (§11.1).
+17. **Is your system really "agentic"?** — It perceives (error trace), decides (tool + parameters), acts
+    (sandbox), observes (re-validation) and retries: the ReAct / MAPE-K loop (§5.1, §11.2). Its autonomy is
+    deliberately constrained to a vetted action space.
+18. **Why did you change the design from the interim report?** — Table 3.6: LangGraph unnecessary for one
+    bounded linear loop; retry fixed at 3; per-record decisions because faults in a batch differ; more rules
+    were needed to detect all five categories.
+19. **Why not repair the native faults in the real batch?** — Many are policy violations (returns), not errors,
+    and have no known true value to score against (§11.7).
+
 ---
 
 ## 10. Glossary
@@ -336,3 +347,43 @@ to a human. **Ground truth** — the known correct values. **Idempotent** — sa
 **ReDoS** — regex denial of service. **Seed** — fixed starting value for random choices
 (reproducibility). **Silent corruption** — a record that passes validation but holds a wrong value.
 **Structured output** — LLM reply forced into a schema.
+
+---
+
+## 11. Theory added in the dissertation (Session 7)
+
+### 11.1 Why the retry loop can work although "LLMs cannot self-correct"
+Huang et al. (ICLR 2024) showed that *intrinsic* self-correction (the model judging its own answer with no
+outside information) does not reliably help. This project's loop is different: the feedback comes from an
+**external, deterministic verifier**, the same validation rules that quarantined the record. This matches
+ReAct (actions grounded in observations) and Reflexion (feedback from the environment). Say: *"retries
+are useful only because the feedback is external."*
+
+### 11.2 Autonomic computing (MAPE-K)
+Kephart and Chess (2003) described self-healing systems as a loop: **M**onitor, **A**nalyse, **P**lan,
+**E**xecute over shared **K**nowledge. Here: monitor = validation gate; analyse = agent reads the error
+trace; plan = choose function + parameters; execute = sandbox; knowledge = rules, library, audit log.
+A useful frame for "is this really agentic?"
+
+### 11.3 Data cascades and technical debt
+Sambasivan et al. (CHI 2021): data problems compound silently downstream ("data cascades").
+Sculley et al. (NeurIPS 2015): data dependencies are costlier technical debt than code. Both justify fixing
+faults **at ingestion**, and both explain why a silent corruption is worse than an escalation.
+
+### 11.4 Controlled error generation
+BART (Arocena et al., PVLDB 2015) established injecting known errors into clean data so that repairs can be
+scored. Our Stage 0 + fault manifest is a simple, documented version of that method.
+
+### 11.5 Least privilege and fail-safe defaults
+Saltzer and Schroeder (1975). Least privilege → the container gets no network, no volumes, 128 MB, 10 s.
+Fail-safe defaults → the validator raises an error instead of passing rows when a rule crashes.
+
+### 11.6 Why the exact McNemar test is "conservative"
+Fagerland et al. (2013): with few discordant pairs, the exact conditional test gives slightly *larger*
+p-values than necessary. For us, that errs **against** claiming the agent is better, which is the safe
+direction to err in.
+
+### 11.7 Native faults are policy, not errors
+In the real batch, 46 of 76 quarantined rows had negative quantities. These are **returns**, which are
+legitimate in the source system and break only the warehouse's "sales only" policy. Whether to "repair" them
+is a business decision. This is why the evaluation uses injected faults with known true values.
