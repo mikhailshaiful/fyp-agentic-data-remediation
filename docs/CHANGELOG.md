@@ -381,3 +381,19 @@ status colours + hatching + labels). No mock data is used in any figure.
   interrupting the student's Word session.
 - Future changes (agent results in Ch 4.4–4.5, the abstract and Ch 5) are typed into the master copy directly,
   replacing the yellow [PENDING] markers, and only while Word does not have the file open with unsaved changes.
+
+### 8.1 Review of the student's first manual edits (saved 12 Nov 2026, 00:38)
+Read from the saved .docx: tracked changes (all by the student), plus a comparison against Claude's generated draft.
+- **Certification of Originality:** hand-drawn (ink) signature added above the student's name (tracked).
+- **Chapter 1, 1.1, paragraph 1:** "organisations" → "organizations"; "do not stay local: they propagate" → two
+  sentences ("…stay local. They propagate…").
+- **Chapter 1, 1.1, paragraph 2:** "machine-learning platforms" → "machine learning platforms"; "detect-and-halt
+  model: a violation is reported" → "detect-and-halt model where if a violation is reported"; "[11]; correction is
+  not among them, and is left" → "[11] where correction is not among them and is left".
+- **Untracked:** "[12]–[14]" → "[12] – [14]" (paragraph 3); one empty paragraph at the end of the document;
+  TOC/LoF/LoT page numbers filled in by Word (expected).
+- Points raised with the student (not changed by Claude): mixed US/UK spelling, hyphenation of
+  "machine-learning", sentence structure of the two "where" edits, and the spaced citation range.
+- Layout unaffected: still 57 pages and Chapters 1–5 on the same pages.
+- `render.sh` no longer updates the TOC: that step crashed Word on the edited copy (ink + tracked changes). It now
+  only exports a PDF of a temporary copy. The student's open document was never touched.
