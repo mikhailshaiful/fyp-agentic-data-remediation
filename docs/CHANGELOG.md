@@ -1,0 +1,204 @@
+# Project Change Log
+
+Every change made to the project, **what** changed, **why**, and **how it was verified**.
+Newest session at the bottom. Kept up to date at the end of every working session.
+
+**How to see the exact line-by-line changes**
+- From Session 3 onward, every change is a Git commit. In Antigravity: open the **Source Control**
+  panel (branch icon, left bar) → **Graph / Commits** → click a commit → click a file to see a
+  side-by-side diff. On GitHub: repository → **Commits**.
+- Session 2 happened *before* Git was set up, so its changes are inside the first commit
+  ("Initial import") and Git cannot show them as a diff. They are documented below with
+  **before / after** code instead.
+
+| Commit | Session | Summary |
+|---|---|---|
+| `9011494` | 1 + 2 | Initial import (code as of 11 Nov 2026, including Session 2 fixes) |
+| `9f90fd4` | 3 | README: repo link, dataset download, `.env.example` |
+| `dc0975e` | 4 | Fault injection, rule-based baseline, shared validation |
+
+---
+
+## Session 1 — 10 Nov 2026 (earlier assistant session, before this log)
+
+Recorded from `CONTEXT_HANDOFF.md`:
+- Added `agent/__init__.py`, `sandbox/__init__.py`, `.gitignore`, `README.md`.
+- Fixed `requirements.txt` (added streamlit, docker, python-dotenv, pydantic; removed unused langgraph).
+- Mounted `db/init.sql` into the Postgres container.
+- Integrated Great Expectations into the DAG (RuntimeDataConnector, `retail_quality_suite`
+  with 3 rules, Data Docs) and added single-row GX re-validation to the remediation loop.
+
+---
+
+## Session 2 — 11 Nov 2026 morning: live run-through and integration fixes
+
+**How these were found:** every component was run live in the terminal. Two serious bugs
+(2.1 and 2.3) had been hidden because the AI agent failed earlier (OpenAI credits exhausted),
+so execution never reached those parts.
+
+### 2.1 Airflow DAG had never worked inside Docker — `docker-compose.yml`
+- **Symptom:** `validate_and_route` crashed with `InvalidDataContextConfigError`.
+- **Cause:** the container installed `great-expectations` *unpinned* → version 1.22, which cannot
+  read the project's 0.18 configuration. All earlier results came from `verify.py` (outside Airflow).
+- **Theory:** *dependency pinning / reproducible environments* (see study guide §8.1).
+
+Before:
+```yaml
+version: '3.8'
+  image: ${AIRFLOW_IMAGE_NAME:-apache/airflow:2.9.1}
+  _PIP_ADDITIONAL_REQUIREMENTS: ...great-expectations pandas psycopg2-binary openpyxl docker}
+```
+After:
+```yaml
+  # Python 3.11 image: Great Expectations 0.18.x does not support Python 3.12
+  image: ${AIRFLOW_IMAGE_NAME:-apache/airflow:2.9.1-python3.11}
+  _PIP_ADDITIONAL_REQUIREMENTS: ...great-expectations==0.18.12 pandas psycopg2-binary openpyxl docker}
+```
+- **Verified:** DAG run inside Airflow → `state=success`.
+
+### 2.2 Duplicate rows in the warehouse — DAG, `db/init.sql`, new `db/migrate_001_record_key.sql`
+- **Symptom:** `clean_data` held 2,856 rows = the same 952 rows × 3 runs.
+- **Cause:** every run *appended*; rows had no identity, so a re-run looked like new data.
+- **Fix:** stable `record_key` per source row (`retail_ii:17` = row 17), a **unique index**, and an
+  **idempotent** load (delete this batch's keys, then insert, in one transaction).
+- **Theory:** *idempotency*, *natural vs surrogate keys*, *transactions* (study guide §8.2).
+
+Before (`dags/ingest_validate_route.py`):
+```python
+sql_df.to_sql('clean_data', engine, if_exists='append', index=False)
+```
+After:
+```python
+df.insert(0, 'record_key', [f"{SOURCE_NAME}:{i}" for i in range(len(df))])   # in extract_batch
+...
+with engine.begin() as conn:                                                    # load_clean_rows
+    conn.execute(text("DELETE FROM clean_data WHERE record_key = ANY(:keys)"), {"keys": keys})
+    df.to_sql('clean_data', conn, if_exists='append', index=False)
+```
+Plus in `db/init.sql`: `record_key VARCHAR(50)` and
+`CREATE UNIQUE INDEX clean_data_record_key_uq ON clean_data (record_key);`
+- Old rows backed up to `db/backups/clean_data_before_migration_2026-11-11.csv`, then removed by the migration.
+- **Verified:** two DAG runs back-to-back → 952 rows both times.
+
+### 2.3 The Docker sandbox had never worked — `sandbox/executor.py`, `agent/remediation_loop.py`
+- **Symptom:** a trivial fix timed out after 10 s, every time.
+- **Cause:** the payload was sent to the container's stdin over a socket; closing the socket never
+  delivered *end-of-file*, so `sys.stdin.read()` waited forever. Each hung container was also leaked.
+- **Theory:** *sandboxing, defence in depth, resource limits, fail-safe cleanup* (study guide §5).
+
+Before (`remediation_loop.py`):
+```python
+container = client.containers.run("fyp-sandbox:latest", stdin_open=True,
+                                   network_mode="none", mem_limit="128m", detach=True)
+socket = container.attach_socket(params={'stdin': 1, 'stream': 1})
+socket._sock.sendall(json.dumps(payload).encode('utf-8'))
+socket._sock.close()
+result = container.wait(timeout=10)
+logs = container.logs().decode('utf-8')
+container.remove()          # never reached on timeout -> container leaked
+```
+After:
+```python
+container = client.containers.run("fyp-sandbox:latest",
+    environment={"SANDBOX_PAYLOAD": json.dumps(payload, default=str)},
+    network_mode="none", mem_limit="128m", detach=True)
+...
+finally:
+    if container is not None:
+        container.remove(force=True)     # always removed, even after timeout/crash
+```
+`executor.py` now reads `os.environ["SANDBOX_PAYLOAD"]` (stdin kept as a manual-test fallback).
+- **Verified:** real fix in ~1 s; a deliberately hanging regex was killed at 10.1 s with 0 leftover containers.
+
+### 2.4 Audit `record_id` was not unique — `agent/remediation_loop.py`
+- **Cause:** `record_id` was the **Invoice** number, but one invoice has many line items
+  (`C489449` covered 2 quarantined rows). The dashboard could not count records correctly.
+
+Before: `record_id = row_dict.get('Invoice', f'row_{idx}')`
+After:  `record_id = row_dict.pop('record_key', None) or f'row_{idx}'` (also hides the key from the agent)
+
+### 2.5 Dashboard auto-resolution rate — `dashboard/app.py`
+- **Cause:** divided by *attempts*; a record fixed on attempt 3 counted as 1 of 3.
+- **Fix:** distinct resolved records ÷ distinct attempted records (interim report Table 4.1).
+
+Before: `auto_resolved / total_attempts`
+After:  `audit_df.loc[passed, 'record_id'].nunique() / audit_df['record_id'].nunique()`
+
+### 2.6 Smaller fixes — `agent/remediation_loop.py`
+- **Stale decision logged:** `'decision' in locals()` found the *previous* attempt's decision after an
+  API failure. Now `decision = None` at the start of every attempt.
+- **Unhelpful feedback:** wrong-type values were reported as `Invalid value: N/A`; now
+  `Invalid value: '12' (type str)`, so the agent knows to coerce the type.
+- **`resolved_at`** is now set when a record is auto-resolved.
+
+### 2.7 Audit log cleared (data, not code)
+- 288 rows from September, all `API_ERROR` (OpenAI 429 "no credits"), backed up to
+  `db/backups/audit_log_before_clear_2026-11-11.csv`, then `TRUNCATE audit_log RESTART IDENTITY`.
+
+---
+
+## Session 3 — 11 Nov 2026: Git and GitHub
+
+- Private repository: https://github.com/mikhailshaiful/fyp-agentic-data-remediation
+- Commits use the GitHub *noreply* e-mail (personal address not in history).
+- `.gitignore` extended: `FYP docs/` (signed forms), `db/backups/`, generated `data/` CSVs,
+  Office lock files `~$*`; `.gitkeep` files keep the empty data folders.
+- README: clone + dataset download instructions; `.env.example` added; stale "stdin" wording fixed;
+  dataset size corrected to ~1.07M rows.
+- **Why it matters:** interim report Table 3.1 lists Git/GitHub; history evidences authorship. (study guide §8.4)
+
+---
+
+## Session 4 — 11 Nov 2026: Objective 3 evaluation harness (commit `dc0975e`)
+
+### 4.1 Hidden flaw: GX range rules crash on text and silently pass rows
+- `expect_column_values_to_be_between` in GX 0.18 raises `TypeError` if a column holds any text
+  (e.g. `"£2.95"`). Inside a suite run the error is swallowed and the rule reports **no failing rows**,
+  so corrupted rows would be routed to the warehouse as clean.
+- **Fix:** new shared module `quality/validation.py`. Numeric columns are validated twice:
+  `<col>__raw` as **text** (format/regex rules) and `<col>` as **numbers** (range rules; text → null,
+  which range rules ignore). Any rule that still crashes now raises an error instead of passing rows.
+- One module is used by the DAG, the agent loop and the evaluation → identical rules everywhere.
+- **Theory:** *fail-safe vs fail-silent validation*, *single source of truth* (study guide §3.4).
+
+### 4.2 GX suite extended — `gx/expectations/retail_quality_suite.json` (3 → 8 rules)
+| Rule | Purpose |
+|---|---|
+| not_null(Customer ID) | (existing) traceability |
+| not_null(Quantity__raw), not_null(Price__raw) | presence |
+| match_regex(Quantity__raw, `^-?\d+$`) | format: whole number (catches `12 pcs`, `twelve`) |
+| match_regex(Price__raw, `^-?\d+(\.\d+)?$`) | format: plain decimal (catches `£2.95`) |
+| not_match_regex(Description, mojibake) | encoding errors (`Ã©`, `â€™`, `Â`, `�`) |
+| between(Quantity > 0), between(Price ≥ 0) | (existing) range, now on numeric view |
+
+Plus a **batch-level duplicate check** (pandas) — duplicates are a property of the batch, not of one row.
+- **Effect on real data:** first 1,000 native rows now split **924 clean / 76 quarantined**
+  (was 952 / 48) because **28 real exact duplicates** were found.
+
+### 4.3 Evaluation harness — new `evaluation/` package
+| File | Role |
+|---|---|
+| `config.py` | seed 42, 2,000-row sample, 10% fault rate, 1/3 novel share |
+| `stage0_ground_truth.py` | 7 documented cleaning rules R1–R7 → clean population → seeded sample |
+| `inject_faults.py` | 5 fault categories, one fault per row, full manifest with true values |
+| `baseline_rules.py` | static rule-based remediation using the same transformation library |
+| `scoring.py` | detection, auto-resolution, accuracy, end-to-end, silent corruption, latency |
+| `run_baseline.py` | runs all steps end to end |
+
+Stage 0 result: 1,067,371 raw → **776,577 clean (72.8%)** (`results/stage0_report.csv`).
+Baseline result (`results/baseline_summary.csv`): detection 100%, 0 false positives,
+auto-resolution 92.0%, repair accuracy 71.2%, end-to-end 65.5%, **53 silent corruptions**,
+anticipated 100% correct, novel 0% correct, ~0.5 ms/record.
+- **Verified:** a second run produced identical per-record results (reproducibility).
+
+### 4.4 Agent loop: safe duplicate handling — `sandbox/executor.py`, `agent/remediation_loop.py`, `agent/diagnoser.py`
+- `deduplicate` now returns `"dropped"`. A drop is **accepted only if the record was flagged as a
+  duplicate**; otherwise it is rejected and fed back. Prevents the agent "resolving" a hard record by deleting it.
+- Agent prompt explains the `_record` key (whole-record duplicate).
+- Removed the `mock_validate` fallback: if GX cannot run, the error surfaces instead of fixes being
+  judged by different rules.
+
+### 4.5 DAG load replays the whole batch — `dags/ingest_validate_route.py`
+- Before: only keys that were *clean in this run* were replaced, so 28 rows quarantined under the new
+  rules lingered from earlier runs. After: all batch keys are deleted first, then clean rows inserted.
+- **Verified:** DAG in Airflow → 924 rows, 924 distinct keys.

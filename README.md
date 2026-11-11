@@ -4,6 +4,8 @@
 
 Repository: https://github.com/mikhailshaiful/fyp-agentic-data-remediation (private)
 
+Documentation: [Change log](docs/CHANGELOG.md) (every change, why, before/after) · [Viva study guide](docs/VIVA_STUDY_GUIDE.md) (all theory + likely questions)
+
 An autonomous, AI-powered data quality remediation pipeline that uses LLM agents to diagnose and fix corrupted data records within a secure sandboxed environment.
 
 ## Architecture

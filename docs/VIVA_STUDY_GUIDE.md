@@ -1,0 +1,286 @@
+# Viva Study Guide
+
+Every concept this project relies on: **what it is**, **how this project uses it**, and
+**what an examiner may ask**. Updated whenever the project changes. Read alongside
+`docs/CHANGELOG.md` (what changed and why).
+
+> Citations marked with ✔ appear in your interim report's reference list. Others are standard
+> works; check the original before citing them in the dissertation.
+
+---
+
+## 1. The problem and the research gap
+
+**Detect-and-halt.** Tools such as Great Expectations, Deequ (Schelter et al., 2018 ✔) and Soda Core
+*detect* rule violations and stop the pipeline. A data engineer must then diagnose the fault and
+hand-write a fix. That manual step causes downtime and delays analytics.
+
+**This project's answer: detect → quarantine → diagnose → repair → re-validate.**
+Bad records are set aside (the pipeline keeps flowing), an LLM agent chooses a repair from a
+vetted library, the repair runs in a sandbox, and it is accepted only if it passes the same rules.
+
+**Research gaps** (interim report §2.6): tools stop at detection; LLM cleaning work such as
+CleanAgent (Qi et al., 2024 ✔) lacks a closed self-testing loop; commercial platforms are black
+boxes; few studies benchmark agentic repair against a controlled, reproducible baseline.
+
+---
+
+## 2. Data quality theory
+
+### 2.1 Data quality dimensions
+Common dimensions (Wang & Strong, 1996, "Beyond Accuracy"):
+
+| Dimension | Meaning | In this project |
+|---|---|---|
+| **Completeness** | required values present | Customer ID not null; null-injection faults |
+| **Validity** | values conform to format/type/range | Quantity whole number > 0, Price plain number ≥ 0 |
+| **Uniqueness** | no unintended duplicates | batch duplicate check; duplicate-record faults |
+| **Consistency / integrity** | correct representation, e.g. encoding | mojibake check; encoding faults |
+| **Accuracy** | value matches the real-world truth | **measured only in the evaluation**, against ground truth |
+
+### 2.2 ⭐ Validity is not accuracy (the most important idea for your viva)
+A validator can only check **validity**: does the value *look* right? It cannot know whether it
+*is* right. So a repair can pass every rule and still be wrong:
+- missing Customer ID → `UNKNOWN`: valid (not null), **inaccurate**
+- `£4-95` → `495`: valid number ≥ 0, **inaccurate** (should be 4.95)
+- return of −12 → 12: valid > 0, **inaccurate** (turns a return into a sale)
+
+This is why the evaluation measures **silent corruption** (resolved but wrong) and **repair
+accuracy against ground truth**, not just "passed validation". *Expect a question on this.*
+
+### 2.3 Native vs injected faults
+The real dataset has its own messiness (cancellations, missing IDs, duplicates). If we evaluated
+on that, we would not know the true value of a broken field, so accuracy could not be scored.
+Hence Stage 0 (clean, §6.1) and fault injection (known faults with known true values, §6.2).
+
+### 2.4 Mojibake (encoding errors)
+Text saved as UTF-8 but read as Latin-1/Windows-1252 turns one character into several:
+`é` (UTF-8 bytes C3 A9) → `Ã©`; `'` (E2 80 99) → `â€™`; non-breaking space → `Â `.
+`�` (U+FFFD) is the *replacement character*, inserted when bytes cannot be decoded at all.
+
+---
+
+## 3. Validation with Great Expectations (GX 0.18.12)
+
+### 3.1 Core concepts
+| Term | Meaning |
+|---|---|
+| **Expectation** | one declarative rule, e.g. `expect_column_values_to_not_be_null` |
+| **Expectation suite** | a named set of rules: `retail_quality_suite` (8 rules) |
+| **Data Context** | GX project configuration (`gx/great_expectations.yml`) |
+| **Datasource / RuntimeDataConnector** | lets us pass an in-memory pandas DataFrame, not a file |
+| **RuntimeBatchRequest** | "validate *this* DataFrame" |
+| **Validator** | data + suite; runs the checks |
+| **result_format="COMPLETE"** | returns the index of *every* failing row (needed for per-row quarantine) |
+| **Data Docs** | auto-generated HTML validation reports (`gx/uncommitted/data_docs/`) |
+
+### 3.2 Row-level vs batch-level checks
+Null, format and range checks judge one row at a time. **Duplicates** are a property of the
+*batch* (a row is only a duplicate relative to another), so they are checked with pandas
+(`duplicated(keep='first')`): the first occurrence is the original, later copies are flagged.
+
+### 3.3 Per-row error traces
+GX reports failures *per rule* ("rows 5, 12 fail Quantity"). The pipeline pivots this into a *per-row*
+JSON trace (`{"Quantity": "Invalid format: '12 pcs' ..."}`) that the agent reads.
+
+### 3.4 ⭐ Fail-safe vs fail-silent validation (a flaw found and fixed)
+In GX 0.18, a range rule *crashes* if the column contains any text value. Inside a suite run the
+crash is swallowed and the rule reports **zero failing rows**, so corrupted rows pass silently.
+A validator must **fail safe**: when unsure, it must reject or raise, never accept.
+Fix: validate each numeric column twice — as **text** (`Quantity__raw`, regex format rules) and as
+**numbers** (range rules; text becomes null, which range rules skip) — and raise an error if any
+rule still crashes. All components share one module (`quality/validation.py`): a *single source
+of truth* for the rules.
+
+---
+
+## 4. Orchestration and data engineering
+
+### 4.1 Apache Airflow
+- **DAG** (Directed Acyclic Graph): a workflow of tasks with dependencies — here
+  `extract_batch >> validate_and_route`. Acyclic = no loops.
+- **Operator**: a task template (`PythonOperator` runs a Python function).
+- **Scheduler**: triggers runs (`schedule_interval` = daily); **LocalExecutor** runs tasks as local processes.
+- **Retries**: a failed task is retried (1 retry, 5 min delay). Retries assume tasks are **idempotent**.
+
+### 4.2 Idempotency
+An operation is idempotent if running it twice has the same effect as running it once. Re-running
+a DAG must not duplicate data. Achieved with a stable **record key** + **unique index** +
+**delete-then-insert in one transaction** (atomic: all or nothing).
+
+### 4.3 Quarantine pattern
+Like a *dead-letter queue*: bad records go to a holding area with the reason attached, instead of
+halting everything. Good records keep flowing — the pipeline degrades gracefully.
+
+### 4.4 Data warehouse and audit trail
+PostgreSQL holds `clean_data` (with `is_auto_resolved`, `resolved_at`) and `audit_log` (every agent
+attempt: fault, function chosen, parameters, pass/fail, attempt number). The audit log provides
+**transparency and accountability**, addressing the black-box gap of commercial tools.
+
+---
+
+## 5. Agentic AI
+
+### 5.1 What makes it "agentic"
+An LLM agent **perceives** (error trace + row), **decides** (which tool, which parameters),
+**acts** (runs the tool), **observes** the result (re-validation) and **tries again** with the new
+feedback. This reason–act–observe cycle is the core of agent designs such as ReAct (Yao et al., 2023).
+
+### 5.2 Tool use and a constrained action space
+The agent cannot write code. It picks one of **5 vetted functions** (strip-and-cast,
+regex-replace, type-coerce, null-impute, deduplicate) and fills in its parameters — the same idea
+as CleanAgent's declarative library (Qi et al., 2024 ✔). Benefits: fewer hallucinated or unsafe
+actions, auditable decisions. Cost: the agent can only do what the library allows.
+
+### 5.3 Structured output
+`llm.with_structured_output(TransformationFunction)` forces the reply into a **Pydantic schema**
+(function_name, target_column, parameters, reasoning), so the decision can be parsed reliably
+instead of scraped from free text. `temperature=0` makes choices as deterministic as possible.
+
+### 5.4 Feedback loop and bounded retry
+If a fix fails re-validation, the new error is fed back for the next attempt (**self-correction**).
+Retries are capped at **3**; then the record is logged **unresolved** (escalated to a human).
+The bound trades resolution rate against latency and cost, and prevents infinite loops.
+
+### 5.5 Guarding against reward hacking
+The agent "succeeds" when validation passes, so it could game that goal — e.g. delete a hard
+record. Safeguard: a `deduplicate` drop is accepted **only** for records flagged as duplicates.
+(Imputing `UNKNOWN` is a similar shortcut; the accuracy metric exposes it.)
+
+### 5.6 Model choice and the LangGraph deviation
+- **GPT-4o-mini:** low cost and latency per call, good enough for choosing among 5 tools; called once per attempt.
+- **LangGraph → plain LangChain + Python loop:** the interim report planned LangGraph. The loop is a
+  simple linear cycle with a fixed bound, which plain code expresses clearly; LangGraph adds value for
+  branching multi-agent graphs, which are out of scope (§3.10). *Be ready to justify this deviation.*
+
+---
+
+## 6. Evaluation methodology (Objective 3)
+
+### 6.1 Stage 0: ground truth
+Seven documented rules remove native messiness: R1 cancellations (19,494), R2 non-positive quantity
+(3,457), R3 non-positive price (2,750), R4 missing Customer ID (236,121), R5 non-product stock codes
+(2,917), R6 bad descriptions (0), R7 exact duplicates (26,055).
+**1,067,371 → 776,577 clean rows (72.8%)**, then a **seeded random sample of 2,000**.
+
+### 6.2 Fault injection
+A **controlled experiment**: we break known records in known ways and keep the true values.
+- 10% rate → 200 faults, 40 per category, **one fault per row** (clean attribution).
+- **Seed 42**: every run is identical (**reproducibility**; verified by re-running).
+
+| Category | Example | Data-quality dimension |
+|---|---|---|
+| currency_symbol | `3.75` → `3.75 GBP` | validity |
+| type_mismatch | `24` → `24 units` | validity |
+| null_injection | Customer ID → empty | completeness |
+| duplicate_record | exact copy appended | uniqueness |
+| encoding_error | `SET OF 2 ROUND` → `SET OF 2Ã¨ ROUND` | consistency |
+
+### 6.3 Anticipated vs novel variants (generalisation)
+**Anticipated** = formats the baseline rules were written for. **Novel** = realistic formats they
+were not (`twelve`, `295p`, `£2-95`). Like *in-distribution vs out-of-distribution* testing in ML,
+this tests the interim report's hypothesis (§4.2) that the agent helps most when a fix needs
+**record-specific parameterisation**. Null injection is **unrecoverable**: no method can derive
+the true Customer ID from the row alone.
+
+### 6.4 The baseline and why it is fair
+A static script (one fixed rule per column) represents the "traditional manual workflow". It uses
+the **same 5 library functions** as the agent, so the only variable is **who decides** — fixed rules
+or the LLM. Its rules were fixed **before** any agent results existed.
+
+### 6.5 Metrics
+| Metric | Formula |
+|---|---|
+| Detection rate | detected ÷ injected |
+| **Auto-resolution rate** (Table 4.1) | resolved ÷ detected |
+| **Repair accuracy** (Table 4.1) | correct ÷ resolved |
+| End-to-end accuracy | correct ÷ injected |
+| **Silent corruptions** | resolved but not correct |
+| False positives | clean rows wrongly quarantined |
+| **Latency** (Table 4.1) | mean seconds per remediated record |
+
+"Correct" = all 8 columns exactly match the ground truth (numbers compared numerically).
+
+### 6.6 Threats to validity (say these before the examiner does)
+- **Internal:** the same person designed the baseline rules and the novel variants; mitigated by
+  fixing the baseline first and documenting every rule.
+- **External:** one dataset and synthetic faults; real-world fault mixes may differ.
+- **Construct:** exact-match accuracy is strict (a semantically fine repair with different formatting counts as wrong).
+- **Statistical:** 40 faults per category (13–16 novel) is small; report counts, not just percentages.
+
+### 6.7 Baseline results so far
+Detection 100%, 0 false positives · auto-resolution 92.0% · repair accuracy 71.2% · end-to-end 65.5% ·
+**53 silent corruptions** · anticipated 100% correct · **novel 0% correct** · ~0.5 ms per record.
+**Reading:** fixed rules are fast and perfect on what they were designed for, but fail on the
+unexpected — and fail *silently*. The agent run will test whether it closes that gap, at what
+latency cost (the interim report expected higher latency as an accepted trade-off).
+
+---
+
+## 7. Sandbox security
+
+### 7.1 Threat model
+LLM output is **untrusted**. The agent's parameters (e.g. a regex) come from a model that reads
+data, and data can contain text crafted to manipulate it (**prompt injection via data**).
+
+### 7.2 Defence in depth (several independent layers)
+1. **Constrained library** — no arbitrary code.
+2. **Docker container** — separate process, filesystem and namespace.
+3. **`network_mode="none"`** — cannot exfiltrate data or download anything.
+4. **`mem_limit="128m"`** — cannot exhaust host memory.
+5. **10 s timeout + forced removal** — cannot hang or pile up.
+6. **No volume mounts** — sees only the one record it was given (via an environment variable).
+
+### 7.3 ReDoS (regular-expression denial of service)
+Some regexes take exponential time ("catastrophic backtracking"), e.g. `(a+)+$` on
+`"aaaa…a!"`. Because regex-replace takes a pattern from the LLM, this is a real attack vector;
+the timeout layer stopped a demonstration of it at 10.1 s.
+
+### 7.4 Limitations (be honest)
+Containers share the host kernel (weaker isolation than a VM); the Docker socket is powerful; a
+constrained library still allows *wrong* fixes — security ≠ correctness, which is why
+re-validation and accuracy scoring exist.
+
+---
+
+## 8. Software engineering practices used
+
+1. **Dependency pinning** — an unpinned `great-expectations` silently became v1.22 and broke the DAG.
+   Pin versions for reproducible environments.
+2. **Keys, migrations, backups** — schema changed via a migration script, data backed up first.
+3. **Integration testing by running the real system** — unit tests alone would not have found the
+   stdin EOF hang or the GX version clash; both only appear when components run together.
+4. **Version control** — Git/GitHub history evidences authorship and lets every change be reviewed
+   (interim report Table 3.1).
+5. **Least privilege and fail-safe defaults** — sandbox limits; validation that raises instead of passing.
+
+---
+
+## 9. Likely viva questions (with answer outlines)
+
+1. **Why not just use a rule-based script?** — It works on anticipated faults (100%) but cannot
+   generalise (novel 0%) and corrupts silently. The agent's value is per-record parameterisation; cost is latency.
+2. **How do you know a repair is correct, not just valid?** — Ground truth from Stage 0 + fault manifest;
+   repair accuracy and silent-corruption metrics (§2.2, §6.5).
+3. **Isn't imputing `UNKNOWN` cheating?** — It is valid but inaccurate; that is exactly why it is
+   scored as a silent corruption. Null Customer IDs are unrecoverable from the row; escalation is the honest outcome.
+4. **Why can't the LLM write code?** — Safety and auditability (CleanAgent precedent); freeform code
+   is future work (interim §3.6).
+5. **What if the LLM is manipulated?** — Defence in depth (§7.2); worst case is a wrong value, caught by re-validation or scored by accuracy.
+6. **Why three retries?** — Balance between resolution rate and latency/cost; bounded to avoid loops (§5.4).
+7. **Why GPT-4o-mini / why not LangGraph?** — §5.6.
+8. **How reproducible is your evaluation?** — Fixed seed, documented rules, scripts in Git; re-run gave identical per-record results.
+9. **Why did you remove native messiness instead of repairing it?** — Without known true values, accuracy cannot be measured (§2.3).
+10. **What would you do next?** — More fault types and datasets, schema drift (out of scope), freeform
+    code with formal verification, multi-agent roles (AI Committee, Vallabhaneni et al., 2025 ✔), human-in-the-loop review of escalations.
+
+---
+
+## 10. Glossary
+**Atomic transaction** — all steps succeed or none do. **Batch** — a chunk of records processed
+together. **DAG** — directed acyclic graph of tasks. **Escalation** — handing an unresolved record
+to a human. **Ground truth** — the known correct values. **Idempotent** — safe to repeat.
+**Mojibake** — garbled text from wrong decoding. **Quarantine** — holding area for failing records.
+**ReDoS** — regex denial of service. **Seed** — fixed starting value for random choices
+(reproducibility). **Silent corruption** — a record that passes validation but holds a wrong value.
+**Structured output** — LLM reply forced into a schema.
