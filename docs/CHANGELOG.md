@@ -17,6 +17,8 @@ Newest session at the bottom. Kept up to date at the end of every working sessio
 | `9011494` | 1 + 2 | Initial import (code as of 11 Nov 2026, including Session 2 fixes) |
 | `9f90fd4` | 3 | README: repo link, dataset download, `.env.example` |
 | `dc0975e` | 4 | Fault injection, rule-based baseline, shared validation |
+| `c0c7881` | 4 | Docs: this change log and the viva study guide |
+| `7ff37a1` | 5 | Agent evaluation harness, mock test, VS Code viewing |
 
 ---
 
