@@ -1,0 +1,11 @@
+apache-airflow==2.9.1
+great-expectations==0.18.12
+langchain-openai
+pandas
+psycopg2-binary
+openpyxl
+sqlalchemy
+streamlit
+docker
+python-dotenv
+pydantic

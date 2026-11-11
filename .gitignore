@@ -1,0 +1,48 @@
+# Environment & Secrets
+.env
+*.env
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.egg-info/
+venv/
+.venv/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# IDE
+.vscode/
+.idea/
+
+# Data files (large) - download from the UCI repository instead (see README)
+online_retail_II.xlsx
+online+retail+ii.zip
+
+# Generated pipeline data (recreated on every run); keep the folders via .gitkeep
+data/raw/*
+data/clean/*
+data/quarantine/*
+!data/**/.gitkeep
+
+# Database backups (contain data, not code)
+db/backups/
+
+# Personal / signed university documents (student ID, signatures) - never upload
+FYP docs/
+
+# Great Expectations uncommitted artifacts
+gx/uncommitted/
+
+# Logs
+logs/
+
+# Temporary
+*.tmp
+*.bak
+
+# Office temporary lock files
+~$*

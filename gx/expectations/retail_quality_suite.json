@@ -1,0 +1,46 @@
+{
+  "expectation_suite_name": "retail_quality_suite",
+  "ge_cloud_id": null,
+  "data_asset_type": null,
+  "expectations": [
+    {
+      "expectation_type": "expect_column_values_to_not_be_null",
+      "kwargs": {
+        "column": "Customer ID"
+      },
+      "meta": {
+        "notes": "Every transaction must have a customer ID for traceability. Null customer IDs indicate incomplete or orphaned records."
+      }
+    },
+    {
+      "expectation_type": "expect_column_values_to_be_between",
+      "kwargs": {
+        "column": "Quantity",
+        "min_value": 0,
+        "strict_min": true
+      },
+      "meta": {
+        "notes": "Quantity must be strictly greater than 0. Negative quantities (returns/cancellations with 'C' prefix invoices) and zero quantities are invalid for clean data processing."
+      }
+    },
+    {
+      "expectation_type": "expect_column_values_to_be_between",
+      "kwargs": {
+        "column": "Price",
+        "min_value": 0
+      },
+      "meta": {
+        "notes": "Price must be non-negative (>= 0). Free items (price = 0) are permitted, but negative prices indicate data entry errors."
+      }
+    }
+  ],
+  "meta": {
+    "great_expectations_version": "0.18.12",
+    "citations": [
+      {
+        "citation_date": "2026-09-03",
+        "comment": "Suite created for the Agentic AI Data Remediation System FYP. Rules derived from domain analysis of the UCI Online Retail II dataset."
+      }
+    ]
+  }
+}
