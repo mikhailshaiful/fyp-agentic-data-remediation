@@ -180,3 +180,11 @@ Still open: OpenAI credits exhausted; fault injection, baseline and metrics (Obj
 - Commits use the GitHub noreply email (not personal Gmail).
 - `.gitignore` excludes `.env`, `FYP docs/` (signed forms), `db/backups/`, generated `data/` CSVs, the dataset, Excel `~$` lock files.
 - Workflow from now on: commit after each piece of work (fault injection, baseline, evaluation) so the history shows real progress. Never backdate commits.
+
+### Session 4 (11 Nov 2026): fault injection + rule-based baseline (Objective 3)
+- `quality/validation.py`: shared validation (DAG, agent loop, evaluation). Fixes a GX 0.18 flaw: range rules crash on text values and silently pass rows; numeric columns are now validated as text (`<col>__raw`, regex) and as numbers (range).
+- GX suite extended: Quantity/Price format + presence rules, Description mojibake rule. Batch duplicate check (pandas). Native first-1000 batch now 924 clean / 76 quarantined (28 real exact duplicates found).
+- Stage 0: 1,067,371 raw -> 776,577 clean (72.8%), rules R1-R7 in `results/stage0_report.csv`; 2,000-row seeded sample.
+- Injection: 200 faults (40/category), 29 novel variants. Baseline results (`results/baseline_summary.csv`): detection 100%, 0 false positives; auto-resolution 92.0%, repair accuracy 71.2%, end-to-end 65.5%, 53 silent corruptions (40 null->UNKNOWN, 13 novel currency); anticipated 100% correct, novel 0% correct; ~0.5 ms/record.
+- Agent loop: deduplicate now returns "dropped"; a drop is accepted only for records flagged as duplicates. Prompt explains the `_record` key.
+- Next: `evaluation/run_agent.py` (same batch + scoring) once OpenAI credits are topped up.

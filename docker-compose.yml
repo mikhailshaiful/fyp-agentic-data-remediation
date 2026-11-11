@@ -17,6 +17,7 @@ x-airflow-common:
     - ./data:/opt/airflow/data
     - ./gx:/opt/airflow/gx
     - ./agent:/opt/airflow/agent
+    - ./quality:/opt/airflow/quality
     - ./sandbox:/opt/airflow/sandbox
     - /var/run/docker.sock:/var/run/docker.sock
   depends_on:

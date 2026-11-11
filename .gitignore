@@ -26,6 +26,7 @@ online+retail+ii.zip
 data/raw/*
 data/clean/*
 data/quarantine/*
+data/eval/
 !data/**/.gitkeep
 
 # Database backups (contain data, not code)

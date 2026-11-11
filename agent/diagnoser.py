@@ -35,7 +35,11 @@ def setup_agent():
         - type-coerce: Coerces types, usually numeric (params: 'target_type')
         - null-impute: Fills missing values (params: 'impute_value')
         - deduplicate: Removes duplicate records (params: 'subset_columns')
-        
+
+        The error trace is a JSON object mapping each failing column to its problem.
+        The key "_record" means the whole record is an exact duplicate of another
+        record; only then is 'deduplicate' appropriate (use target_column "_record").
+
         You must NOT write freeform code. You must output the exact JSON parameters required to invoke one of these pre-built functions.
         """),
         ("human", "Row Data: {row_data}\n\nError Trace: {error_trace}")

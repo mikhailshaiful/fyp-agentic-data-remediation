@@ -1,16 +1,15 @@
 import os
+import sys
 import json
 import time
 import pandas as pd
 import docker
-from pydantic import BaseModel
 from dotenv import load_dotenv
-try:
-    from agent.diagnoser import setup_agent
-except ImportError:
-    from diagnoser import setup_agent
-import great_expectations as gx
-from great_expectations.core.batch import RuntimeBatchRequest
+
+# Make the project root importable when run as `python agent/remediation_loop.py`
+sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), '..')))
+from agent.diagnoser import setup_agent
+from quality.validation import validate_row, DUPLICATE_KEY
 
 load_dotenv()
 
@@ -95,92 +94,18 @@ def run_in_sandbox(client, row_data, function_name, target_column, parameters):
             except Exception:
                 pass
 
-_gx_context = None
-
-def get_gx_context():
-    global _gx_context
-    if _gx_context is None:
-        gx_dir = os.path.abspath(os.path.join(os.path.dirname(__file__), '../gx'))
-        _gx_context = gx.get_context(context_root_dir=gx_dir)
-    return _gx_context
-
-def validate_row_with_gx(row):
+def validate_row_with_gx(row, reference=None):
     """
-    Validates a remediated candidate record using Great Expectations 
-    against the locked 'retail_quality_suite'.
-    """
-    try:
-        context = get_gx_context()
-        df = pd.DataFrame([row])
-        batch_request = RuntimeBatchRequest(
-            datasource_name="pandas_datasource",
-            data_connector_name="runtime_data_connector",
-            data_asset_name="remediation_candidate",
-            runtime_parameters={"batch_data": df},
-            batch_identifiers={"batch_id": f"remediation_record_{time.time()}"},
-        )
-        validator = context.get_validator(
-            batch_request=batch_request,
-            expectation_suite_name="retail_quality_suite",
-        )
-        results = validator.validate(result_format="COMPLETE")
-        
-        errors = {}
-        for exp_result in results.results:
-            if not exp_result.success:
-                config = exp_result.expectation_config
-                column = config.kwargs.get("column", "unknown")
-                exp_type = config.expectation_type
-                unexpected_values = exp_result.result.get("unexpected_list", [])
-                # GX leaves unexpected_list empty when the value has the wrong
-                # TYPE (e.g. the string "12"); report the actual value and type
-                # so the agent's next attempt knows to coerce it.
-                if unexpected_values:
-                    val = unexpected_values[0]
-                else:
-                    raw = row.get(column)
-                    val = f"{raw!r} (type {type(raw).__name__})"
-                
-                if exp_type == "expect_column_values_to_not_be_null":
-                    errors[column] = "Null value detected"
-                elif exp_type == "expect_column_values_to_be_between":
-                    min_val = config.kwargs.get("min_value")
-                    strict = config.kwargs.get("strict_min", False)
-                    op = ">" if strict else ">="
-                    errors[column] = f"Invalid value: {val} (Must be {op} {min_val})"
-                else:
-                    errors[column] = f"Failed expectation: {exp_type}"
-                    
-        if errors:
-            return False, json.dumps(errors)
-        return True, None
-    except Exception as e:
-        # Fallback to local rule evaluation if GX encounters an environment issue
-        return mock_validate(row)
+    Re-validate a candidate fix with the SAME rules the pipeline used to
+    quarantine it (shared module quality/validation.py: GX suite
+    'retail_quality_suite', plus a duplicate check when `reference` rows
+    are given). Returns (is_valid, error_json_or_None).
 
-def mock_validate(row):
-    """Fallback validation if GX context cannot be loaded."""
-    errors = {}
-    if pd.isnull(row.get('Customer ID')): 
-        errors['Customer ID'] = 'Null value detected'
-    
-    qty = row.get('Quantity')
-    if qty is not None:
-        try:
-            if float(qty) <= 0: errors['Quantity'] = f"Invalid value: {qty} (Must be > 0)"
-        except:
-            errors['Quantity'] = f"Not a number: {qty}"
-            
-    price = row.get('Price')
-    if price is not None:
-        try:
-            if float(price) < 0: errors['Price'] = f"Invalid value: {price} (Must be >= 0)"
-        except:
-            errors['Price'] = f"Not a number: {price}"
-            
-    if errors:
-        return False, json.dumps(errors)
-    return True, None
+    There is deliberately no fallback validator: if GX cannot run, the
+    error must surface rather than silently judging fixes by other rules.
+    """
+    return validate_row(row, reference=reference)
+
 
 def run_remediation_loop():
     agent = setup_agent()
@@ -219,6 +144,7 @@ def run_remediation_loop():
         # see or modify it.
         record_id = row_dict.pop('record_key', None) or f'row_{idx}'
         current_error_trace = row_dict.pop('error_trace', 'Unknown Error')
+        original_error_trace = current_error_trace
 
         is_resolved = False
 
@@ -258,7 +184,30 @@ def run_remediation_loop():
                             'attempt_number': attempt
                         }]).to_sql('audit_log', engine, if_exists='append', index=False)
                     continue
-                    
+
+                if result.get("status") == "dropped":
+                    # SAFETY: a drop only counts as a fix for a record the
+                    # pipeline flagged as a duplicate. Otherwise the agent
+                    # could "resolve" any hard record by deleting it.
+                    is_duplicate = DUPLICATE_KEY in str(original_error_trace)
+                    if engine:
+                        pd.DataFrame([{
+                            'record_id': record_id,
+                            'fault_trace': "Dropped as duplicate" if is_duplicate else "Drop rejected: record is not a duplicate",
+                            'function_selected': decision.function_name,
+                            'parameters': json.dumps(decision.parameters),
+                            'passed_validation': is_duplicate,
+                            'attempt_number': attempt
+                        }]).to_sql('audit_log', engine, if_exists='append', index=False)
+                    if is_duplicate:
+                        print("    SUCCESS: duplicate record removed.")
+                        is_resolved = True
+                        break
+                    print("    REJECTED: deduplicate chosen for a record that is not a duplicate.")
+                    current_error_trace = (f"Rejected: 'deduplicate' only applies to duplicate records. "
+                                           f"Original errors: {original_error_trace}")
+                    continue
+
                 cleaned_row = result.get("cleaned_row")
                 
                 # 3. Validation using Great Expectations

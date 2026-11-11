@@ -26,17 +26,12 @@ def run():
         print(json.dumps({"status": "error", "message": "Missing required fields in payload."}))
         sys.exit(1)
 
-    # DataFrame operations for deduplicate are special cases
+    # deduplicate is a record-level DROP decision: the sandbox sees one
+    # record, and the pipeline has already established (batch-level check)
+    # that it is a copy of another record. Whether a drop is accepted is
+    # decided by the remediation loop, not here.
     if function_name == "deduplicate":
-        df = pd.DataFrame([row_data])
-        try:
-            cleaned_df = deduplicate(df, **parameters)
-            if cleaned_df.empty:
-                print(json.dumps({"status": "error", "message": "Record was dropped as duplicate"}))
-            else:
-                print(json.dumps({"status": "success", "cleaned_row": cleaned_df.iloc[0].to_dict()}))
-        except Exception as e:
-            print(json.dumps({"status": "error", "message": str(e)}))
+        print(json.dumps({"status": "dropped", "message": "Record removed as a duplicate"}))
         sys.exit(0)
         
     # Standard column-level transformations

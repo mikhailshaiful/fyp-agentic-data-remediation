@@ -13,6 +13,54 @@
       }
     },
     {
+      "expectation_type": "expect_column_values_to_not_be_null",
+      "kwargs": {
+        "column": "Quantity__raw"
+      },
+      "meta": {
+        "notes": "Quantity must be present. Checked on the text form (see quality/validation.py)."
+      }
+    },
+    {
+      "expectation_type": "expect_column_values_to_not_be_null",
+      "kwargs": {
+        "column": "Price__raw"
+      },
+      "meta": {
+        "notes": "Price must be present. Checked on the text form (see quality/validation.py)."
+      }
+    },
+    {
+      "expectation_type": "expect_column_values_to_match_regex",
+      "kwargs": {
+        "column": "Quantity__raw",
+        "regex": "^-?\\d+$"
+      },
+      "meta": {
+        "notes": "FORMAT: Quantity must be a plain whole number (catches type mismatches such as '12 pcs' or 'twelve'). Sign is a range question, checked separately."
+      }
+    },
+    {
+      "expectation_type": "expect_column_values_to_match_regex",
+      "kwargs": {
+        "column": "Price__raw",
+        "regex": "^-?\\d+(\\.\\d+)?$"
+      },
+      "meta": {
+        "notes": "FORMAT: Price must be a plain decimal number (catches currency symbols such as '£2.95' and malformed decimals)."
+      }
+    },
+    {
+      "expectation_type": "expect_column_values_to_not_match_regex",
+      "kwargs": {
+        "column": "Description",
+        "regex": "[ÃÂ�]|â€"
+      },
+      "meta": {
+        "notes": "ENCODING: Description must not contain mojibake (UTF-8 bytes mis-decoded as Latin-1/Windows-1252, e.g. 'Ã©', 'â€™', 'Â') or the Unicode replacement character."
+      }
+    },
+    {
       "expectation_type": "expect_column_values_to_be_between",
       "kwargs": {
         "column": "Quantity",
@@ -20,7 +68,7 @@
         "strict_min": true
       },
       "meta": {
-        "notes": "Quantity must be strictly greater than 0. Negative quantities (returns/cancellations with 'C' prefix invoices) and zero quantities are invalid for clean data processing."
+        "notes": "RANGE: Quantity must be strictly greater than 0. Negative quantities (returns/cancellations with 'C' prefix invoices) and zero quantities are invalid for clean data processing. Evaluated on the numeric form only."
       }
     },
     {
@@ -30,7 +78,7 @@
         "min_value": 0
       },
       "meta": {
-        "notes": "Price must be non-negative (>= 0). Free items (price = 0) are permitted, but negative prices indicate data entry errors."
+        "notes": "RANGE: Price must be non-negative (>= 0). Free items (price = 0) are permitted, but negative prices indicate data entry errors. Evaluated on the numeric form only."
       }
     }
   ],
@@ -40,6 +88,10 @@
       {
         "citation_date": "2026-09-03",
         "comment": "Suite created for the Agentic AI Data Remediation System FYP. Rules derived from domain analysis of the UCI Online Retail II dataset."
+      },
+      {
+        "citation_date": "2026-11-11",
+        "comment": "Extended with format (regex), presence and encoding rules so all five injected fault categories are detectable; range rules now run on a numeric view to avoid GX crashing on text values."
       }
     ]
   }

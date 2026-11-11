@@ -1,0 +1,9 @@
+rule,description,rows_removed,rows_remaining
+R0,Raw dataset (both sheets),0,1067371
+R1,"Cancelled invoices (Invoice starts with 'C'): reversals of earlier sales, not sales",19494,1047877
+R2,Non-positive Quantity on non-cancelled invoices: stock adjustments / write-offs,3457,1044420
+R3,"Non-positive Price: free items, bad-debt adjustments (Invoice 'A...')",2750,1041670
+R4,"Missing Customer ID: true value unknown, cannot serve as ground truth",236121,805549
+R5,"Non-product StockCodes (POST, M, D, BANK CHARGES, ...): service/fee lines, not products",2917,802632
+R6,Missing or non-ASCII Description: keeps encoding-fault injection unambiguous,0,802632
+R7,Exact duplicate rows (all 8 data columns): keeps duplicate injection unambiguous,26055,776577

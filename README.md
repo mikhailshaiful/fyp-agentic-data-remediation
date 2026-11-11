@@ -88,6 +88,7 @@ UCI Online Retail II dataset — ~1.07 million transaction line items from a UK-
 
 The dataset is not committed to this repository (45 MB). Download it from the UCI Machine Learning Repository:
 https://archive.ics.uci.edu/dataset/502/online+retail+ii, unzip it, and place `online_retail_II.xlsx` in `data/raw/`.
+
 ## Security Model
 
 - Transformations execute inside isolated Docker containers
@@ -95,3 +96,22 @@ https://archive.ics.uci.edu/dataset/502/online+retail+ii, unzip it, and place `o
 - Memory capped at 128MB
 - Execution timeout of 10 seconds
 - Constrained function library — no arbitrary code execution
+
+## Evaluation (Objective 3)
+
+Reproducible benchmark of autonomous remediation against a static rule-based baseline
+(seed and sizes in `evaluation/config.py`):
+
+| Step | Script | Output |
+|------|--------|--------|
+| Stage 0 ground truth | `evaluation/stage0_ground_truth.py` | `results/stage0_report.csv`, `data/eval/ground_truth.csv` |
+| Fault injection (5 categories, anticipated / novel variants) | `evaluation/inject_faults.py` | `data/eval/injected_batch.csv`, `data/eval/fault_manifest.csv` |
+| Rule-based baseline + scoring | `evaluation/run_baseline.py` | `results/baseline_*.csv/json` |
+
+```bash
+venv/bin/python -m evaluation.run_baseline
+```
+
+All components share one validation module, `quality/validation.py` (Great Expectations
+suite `retail_quality_suite` + batch duplicate check), so the pipeline, the agent and
+the evaluation judge records by identical rules.
