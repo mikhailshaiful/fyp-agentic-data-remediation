@@ -19,6 +19,7 @@ Newest session at the bottom. Kept up to date at the end of every working sessio
 | `dc0975e` | 4 | Fault injection, rule-based baseline, shared validation |
 | `c0c7881` | 4 | Docs: this change log and the viva study guide |
 | `7ff37a1` | 5 | Agent evaluation harness, mock test, VS Code viewing |
+| `39933b3` | 6 | Per-stage latency timing, comparison tables/figures, McNemar test |
 
 ---
 
