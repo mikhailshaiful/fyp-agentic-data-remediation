@@ -598,5 +598,5 @@ file is read only at start-up.
 ### 12.3 Technical paper
 - Re-checked against §5.9, §6.2, §6.4(c), App. 10-1 and Form 15: still compliant (6 pages, 13-word title, 222-word abstract, 6 keywords, 19 references cited in order, figures JPEG 300 dpi). All numbers match `results/` and the dissertation.
 - Clarity fix applied (student approved): Results now reads "42 returns with negative quantities, 28 duplicates, 2 rows without a customer identifier and 4 returns also lacking one" (sums to 76), and the live-run sentence reads "On the other 42 returns". `build/paper.js` edited, .docx rebuilt (self-checks pass: 13-word title, 222-word abstract, 6 keywords, 19 references). Backups: scratchpad `paper_before_s12.js`, `TechnicalPaper_before_s12.docx`.
-- **PDF not yet re-exported:** Word currently holds the recovered, unsaved dissertation, so Word was not automated again. `TechnicalPaper_22006311.pdf` is the 21:52 version until it is re-exported; the 6-page fit must be re-checked then (page 5 had about two spare lines; the edit adds about five words).
+- PDF re-exported through Word at 23:32, after the student confirmed Word had no documents open: still **6 pages** (references on page 6); both corrected sentences on page 4 checked visually.
 - Still open: corresponding e-mail placeholder; co-author decision.
