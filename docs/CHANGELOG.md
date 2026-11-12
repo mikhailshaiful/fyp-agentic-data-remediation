@@ -614,3 +614,6 @@ file is read only at start-up.
 - Only `word/document.xml` changed; Track Changes stays off. Checked by opening a copy in Word (no accept / no field update, which crashed Word earlier) and exporting a PDF: the captions are centred and Word lists "Formatted: FigureCaption".
 - A first repack attempt (reusing the old zip entry records) produced a file Python's strict reader rejected; it was discarded before reaching the master. The master was never in a broken state.
 - Remaining for the student: Review → Accept All Changes; right-click TOC / List of Figures / List of Tables → Update Field (Entire table); check the page count (body must stay within 50 pages); supervisor signature.
+
+### 12.6 Technical paper: corresponding e-mail filled in (student request, 23:53)
+- The yellow placeholder was replaced with the student's UTP e-mail, as given by the student (address kept out of this public-facing log; it is only in the git-ignored paper). `build/paper.js` edited, .docx rebuilt, PDF re-exported through Word (no documents were open): still **6 pages**, no highlighted placeholders left, self-checks pass.
