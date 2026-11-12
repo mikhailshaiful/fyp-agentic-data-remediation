@@ -390,3 +390,48 @@ direction to err in.
 In the real batch, 46 of 76 quarantined rows had negative quantities. These are **returns**, which are
 legitimate in the source system and break only the warehouse's "sales only" policy. Whether to "repair" them
 is a business decision. This is why the evaluation uses injected faults with known true values.
+
+
+## 12. How the LLM is used, and the escalate action (Session 8, 12 Nov 2026)
+
+### 12.1 No training, by design
+- GPT-4o-mini is **pre-trained by OpenAI and never trained, fine-tuned or changed** in this project. Each
+  quarantined record is one *inference* call: a fixed system prompt + the record + its error trace, answered in a
+  fixed schema (structured output). This is **zero-shot prompting**.
+- The only "learning" is **in-context**: within one record, a failed attempt's error is sent back on the next
+  attempt (max 3). Nothing carries over between records; the model weights never change.
+- **Why no fine-tuning:** (1) no labelled training data exists outside the test set; (2) training on the
+  fault formats would leak the test, because "novel" formats would no longer be novel; (3) Narayan et al. (2022)
+  show that foundation models clean data without task-specific training. Table-GPT and Jellyfish are the
+  fine-tuned alternatives (Chapter 2).
+
+### 12.2 Who does what (do not say "the AI validates")
+| Step | Done by | AI? |
+|---|---|---|
+| Detect | Great Expectations rules in Airflow | No |
+| Diagnose and choose a fix | GPT-4o-mini | **Yes, only here** |
+| Execute | the library function in the Docker sandbox | No |
+| Judge | the same GX rules (re-validation) | No |
+
+### 12.3 The escalate action (likely examiner question: "why did you change the design?")
+- **Problem found before the first real run:** the schema forced one of 5 functions, the prompt's example
+  suggested `'Unknown'`, and the Customer ID rule only checks "not null". The agent could therefore only
+  *fabricate* on unrecoverable faults.
+- **Fix:** an explicit `escalate` action, plus a prompt rule never to invent identifiers. Validation and baseline
+  are unchanged.
+- **Why it is not cheating:** it was made before any real agent result existed, it is disclosed in Table 3.6,
+  and the baseline numbers are unaffected.
+- **Is it fair to the baseline?** The baseline is the "data engineer's script" and represents current practice.
+  Being able to decline is part of what the agent hypothesis tests. Report agent escalations separately from
+  retry exhaustion (`agent_escalated`).
+- **Honest limitation:** the prompt names missing identifiers as the escalate case, which is domain guidance
+  from the designer, like the baseline author's knowledge of the fault formats. Say so if asked.
+
+### 12.4 "Isn't it just an API call in a loop?"
+Partly, yes. It is a **bounded, low-autonomy agent**: perceive (error trace) → reason → act (tool call in the
+sandbox) → observe (re-validation) → retry, or now escalate. The narrow action space is deliberate for safety.
+Do not claim more autonomy than this.
+
+**Other weak points to be ready for:** answers are not perfectly deterministic even at temperature 0; OpenAI can
+change or retire the model; records are sent to an external API (privacy); the "reasoning" field is the model's
+own explanation, not proof of why it chose.

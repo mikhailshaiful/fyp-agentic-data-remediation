@@ -420,3 +420,38 @@ them to be replaced with conjunctions or suitable words, keeping the guideline f
 - **Word automation:** Word stopped responding while exporting temporary copies, leaving windows
   `_render_copy.docx` and `_accepted_copy.docx` open. These are disposable copies, and the student should close them
   without saving. `render.sh` now uses the name `_pdf_export_copy.docx`.
+
+### 8.3 Design fix before the first real agent run: explicit "escalate" action (commit `76604f6`)
+**Problem found while answering the student's question "does GPT-4o-mini need training?":**
+- The agent's output schema *forced* it to pick one of the 5 library functions. It had no way to say "I cannot
+  fix this safely"; a record was escalated only after 3 failed attempts.
+- The prompt's own example for null-impute was `{'impute_value': 'Unknown'}`, which suggests a placeholder.
+- The only Customer ID rule is "not null", so any invented value passes re-validation.
+- Expected effect: the agent would fabricate a placeholder on all 40 unrecoverable faults, like the baseline,
+  while the dissertation asks whether the agent "escalates, rather than fabricates". The agent could not
+  actually make that choice.
+
+**Fix (student chose option A, 12 Nov 2026):**
+- `agent/diagnoser.py`: new `escalate` action (changes nothing, no parameters). The "Unknown" example is removed
+  and the prompt adds a rule: never invent or insert a placeholder for a missing identifier; escalate instead.
+- `evaluation/run_agent.py`: `escalate` ends the record at once as unresolved, without running the sandbox, and is
+  flagged `agent_escalated`. `run_info.json` counts agent escalations.
+- `agent/remediation_loop.py` (live loop): `escalate` is written to `audit_log` and stops the retries.
+- **Not changed:** the validation suite and the baseline, so all baseline numbers stand.
+
+**Why this is legitimate:** no real agent result existed when the change was made (the OpenAI run had never
+completed), so the change could not be tuned to the test results. It is disclosed in the dissertation as the
+fifth change from the interim design (Table 3.6).
+
+**Tests (no credits used):**
+- A stand-in agent that escalates: one model call, the sandbox is never called, the outcome is unresolved and
+  flagged. A normal repair still resolves.
+- The full mock run through the real sandbox still reproduces the baseline exactly (184 resolved, 131 correct,
+  53 silent, 0 false positives).
+
+**Dissertation (tracked changes by "Claude", prepared and applied once Word is closed):**
+- Text: abstract, §1.3.2, §3.6.1, §3.6.2, §3.6.4 (two paragraphs) and §5.1 Objective (ii).
+- §3.6.6: "Four changes" becomes "Five changes", and Table 3.6 gets a new row.
+- Appendix D: the code listing is re-synced with the new prompt.
+- Figure 3.2: regenerated with a dashed "escalate" path from the agent's decision to UNRESOLVED
+  (`make_figures.py`). The image replacement cannot be tracked by Word.
