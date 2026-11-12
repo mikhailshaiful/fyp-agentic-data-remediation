@@ -45,6 +45,7 @@ from evaluation import scoring
 from quality.validation import validate_frame, validate_row, DUPLICATE_KEY
 
 MAX_RETRIES = 3            # same bound as agent/remediation_loop.py
+ESCALATE = 'escalate'        # the agent's "hand to a human" action (no sandbox, no change)
 MODEL_NAME = 'gpt-4o-mini'  # same model and temperature as agent/diagnoser.py
 TEMPERATURE = 0
 
@@ -212,6 +213,7 @@ def remediate_record(agent, executor, row, error_trace, clean):
     current_trace = error_trace
     log = []
     status, final_row = 'unresolved', None
+    agent_escalated = False
 
     for attempt in range(1, MAX_RETRIES + 1):
         entry = {'attempt': attempt, 'error_trace_in': current_trace, 'function': None,
@@ -236,7 +238,15 @@ def remediate_record(agent, executor, row, error_trace, clean):
                      parameters=json.dumps(decision.parameters, default=str),
                      reasoning=decision.reasoning)
 
-        # 2. Execution in the sandbox
+        # 2a. The agent may decline to repair (12 Nov 2026 design fix): an escalated
+        #     record changes nothing, never reaches the sandbox and stays unresolved.
+        if decision.function_name == ESCALATE:
+            entry['sandbox_status'] = 'escalated'
+            entry['error_after'] = 'Escalated by the agent to a human'
+            agent_escalated = True
+            break
+
+        # 2b. Execution in the sandbox
         t = time.perf_counter()
         result = executor.run(row, decision)
         entry['sandbox_s'] = time.perf_counter() - t
@@ -275,6 +285,7 @@ def remediate_record(agent, executor, row, error_trace, clean):
 
     outcome = {'status': status, 'row': final_row,
                'seconds': time.perf_counter() - start, 'attempts': len(log),
+               'agent_escalated': agent_escalated,   # declined by the agent vs. ran out of attempts
                # where the time went (answers "why is the agent slower than the baseline?")
                'llm_s': sum(a['llm_s'] for a in log),
                'sandbox_s': sum(a['sandbox_s'] for a in log),
@@ -375,6 +386,7 @@ def main():
         json.dump({'method': method, 'agent': args.agent, 'model': MODEL_NAME if args.agent == 'openai' else None,
                    'temperature': TEMPERATURE, 'executor': executor.name, 'max_retries': MAX_RETRIES,
                    'records': len(done), 'llm_calls': sum(1 for a in attempts if a['function']),
+                   'agent_escalations': sum(1 for rec in done.values() if rec['outcome'].get('agent_escalated')),
                    'finished_at': datetime.now().isoformat(timespec='seconds')}, f, indent=2)
 
     print("\nSTEP 5  Scoring against ground truth (same code as the baseline)")

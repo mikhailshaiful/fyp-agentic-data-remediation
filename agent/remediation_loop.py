@@ -160,6 +160,21 @@ def run_remediation_loop():
                 })
                 
                 print(f"    Agent chose: {decision.function_name} on '{decision.target_column}' with {decision.parameters}")
+
+                # The agent may decline to repair (12 Nov 2026 design fix): nothing is
+                # changed or executed, the record stays quarantined for a human.
+                if decision.function_name == 'escalate':
+                    print("    ESCALATED by the agent: left for a data engineer.")
+                    if engine:
+                        pd.DataFrame([{
+                            'record_id': record_id,
+                            'fault_trace': f"Escalated by agent: {decision.reasoning}",
+                            'function_selected': 'escalate',
+                            'parameters': json.dumps({}),
+                            'passed_validation': False,
+                            'attempt_number': attempt
+                        }]).to_sql('audit_log', engine, if_exists='append', index=False)
+                    break
                 
                 # 2. Sandbox Execution
                 result = run_in_sandbox(

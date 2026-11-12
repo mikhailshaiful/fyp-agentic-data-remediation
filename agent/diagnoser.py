@@ -11,11 +11,11 @@ load_dotenv()
 # Define the constrained transformation library structure
 class TransformationFunction(BaseModel):
     function_name: str = Field(
-        description="Must be one of: 'strip-and-cast', 'regex-replace', 'type-coerce', 'null-impute', 'deduplicate'"
+        description="Must be one of: 'strip-and-cast', 'regex-replace', 'type-coerce', 'null-impute', 'deduplicate', 'escalate'"
     )
     target_column: str = Field(description="The name of the column to apply the transformation to.")
     parameters: dict = Field(
-        description="A dictionary of parameters required for the selected function (e.g., {'impute_value': 'Unknown'} for null-impute, or {'pattern': '[^0-9]', 'replacement': ''} for regex-replace)."
+        description="A dictionary of parameters required for the selected function (e.g., {'pattern': '[^0-9]', 'replacement': ''} for regex-replace, or {'target_type': 'int'} for type-coerce). Use {} for escalate."
     )
     reasoning: str = Field(description="Brief explanation of why this function was chosen based on the error trace.")
 
@@ -35,6 +35,12 @@ def setup_agent():
         - type-coerce: Coerces types, usually numeric (params: 'target_type')
         - null-impute: Fills missing values (params: 'impute_value')
         - deduplicate: Removes duplicate records (params: 'subset_columns')
+        - escalate: Changes nothing and hands the record to a human data engineer (no params)
+
+        Escalate when the correct value cannot be derived from the information in the record itself,
+        for example a missing identifier. Never invent, guess or insert a placeholder (such as 'Unknown',
+        0 or a made-up ID) for a missing identifier, because a placeholder passes validation but is wrong.
+        An escalated record is not a failure; a fabricated value is.
 
         The error trace is a JSON object mapping each failing column to its problem.
         The key "_record" means the whole record is an exact duplicate of another
