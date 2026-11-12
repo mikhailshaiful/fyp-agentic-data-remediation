@@ -13,25 +13,25 @@ load_dotenv()
 # Define the constrained transformation library structure.
 # 12 Nov 2026: 'parameters' was a free-form dict. OpenAI's strict Structured Outputs
 # rejects that (HTTP 400: every object needs a fixed shape with additionalProperties=false),
-# so the parameters now have a typed schema. Unused fields are null. This also stops the
+# so each parameter is now a typed, nullable field (unused = null). This also stops the
 # model from inventing parameter names that no library function accepts.
-class FunctionParameters(BaseModel):
-    pattern: Optional[str] = Field(None, description="regex-replace only: the regular expression to match.")
-    replacement: Optional[str] = Field(None, description="regex-replace only: the replacement text.")
-    target_type: Optional[str] = Field(None, description="strip-and-cast / type-coerce only: 'int', 'float' or 'str'.")
-    impute_value: Optional[str] = Field(None, description="null-impute only: the value to fill in.")
-    subset_columns: Optional[List[str]] = Field(None, description="deduplicate only: the columns that define a duplicate.")
-
-
+# The fields are FLAT (top level), not a nested 'parameters' object: in a test on 8
+# synthetic encoding-error rows the nested version corrupted 3 replacement values with a
+# stray closing brace (e.g. 'CAFE},'); the flat version corrupted 0.
 class TransformationFunction(BaseModel):
     function_name: str = Field(
         description="Must be one of: 'strip-and-cast', 'regex-replace', 'type-coerce', 'null-impute', 'deduplicate', 'escalate'"
     )
     target_column: str = Field(description="The name of the column to apply the transformation to.")
-    parameters: FunctionParameters = Field(
-        description="Fill only the fields the selected function needs and leave the others null (all null for escalate)."
-    )
+    pattern: Optional[str] = Field(None, description="regex-replace only: the regular expression to match. Otherwise null.")
+    replacement: Optional[str] = Field(None, description="regex-replace only: the replacement text. Otherwise null.")
+    target_type: Optional[str] = Field(None, description="strip-and-cast / type-coerce only: 'int', 'float' or 'str'. Otherwise null.")
+    impute_value: Optional[str] = Field(None, description="null-impute only: the value to fill in. Otherwise null.")
+    subset_columns: Optional[List[str]] = Field(None, description="deduplicate only: the columns that define a duplicate. Otherwise null.")
     reasoning: str = Field(description="Brief explanation of why this function was chosen based on the error trace.")
+
+
+PARAMETER_FIELDS = ['pattern', 'replacement', 'target_type', 'impute_value', 'subset_columns']
 
 
 # Which parameters each library function accepts (sandbox/transformation_library.py).
@@ -55,7 +55,7 @@ class AgentDecision(BaseModel):
 
 
 def to_decision(result: TransformationFunction) -> AgentDecision:
-    raw = result.parameters.model_dump()
+    raw = {k: getattr(result, k) for k in PARAMETER_FIELDS}
     keys = ACCEPTED_PARAMETERS.get(result.function_name, [k for k, v in raw.items() if v is not None])
     params = {k: raw[k] for k in keys if raw.get(k) is not None}
     return AgentDecision(function_name=result.function_name, target_column=result.target_column,
@@ -74,7 +74,7 @@ def setup_agent():
         
         Available functions:
         - strip-and-cast: Removes whitespace and casts to a target type (params: 'target_type')
-        - regex-replace: Replaces substring based on regex (params: 'pattern', 'replacement')
+        - regex-replace: Replaces substring based on regex, using Python re.sub (params: 'pattern', 'replacement'; refer to a captured group as \\1, not $1)
         - type-coerce: Coerces types, usually numeric (params: 'target_type')
         - null-impute: Fills missing values (params: 'impute_value')
         - deduplicate: Removes duplicate records (params: 'subset_columns')

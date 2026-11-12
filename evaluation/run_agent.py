@@ -46,6 +46,7 @@ from quality.validation import validate_frame, validate_row, DUPLICATE_KEY
 
 MAX_RETRIES = 3            # same bound as agent/remediation_loop.py
 ESCALATE = 'escalate'        # the agent's "hand to a human" action (no sandbox, no change)
+from agent.retry_feedback import retry_feedback, describe
 MODEL_NAME = 'gpt-4o-mini'  # same model and temperature as agent/diagnoser.py
 TEMPERATURE = 0
 
@@ -218,6 +219,7 @@ def remediate_record(agent, executor, row, error_trace, clean):
     log = []
     status, final_row = 'unresolved', None
     agent_escalated = False
+    tried = []               # every fix tried for this record, fed back on retry
 
     for attempt in range(1, MAX_RETRIES + 1):
         entry = {'attempt': attempt, 'error_trace_in': current_trace, 'function': None,
@@ -242,6 +244,9 @@ def remediate_record(agent, executor, row, error_trace, clean):
                      parameters=json.dumps(decision.parameters, default=str),
                      reasoning=decision.reasoning)
 
+        if decision.function_name != ESCALATE:
+            tried.append(describe(decision))
+
         # 2a. The agent may decline to repair (12 Nov 2026 design fix): an escalated
         #     record changes nothing, never reaches the sandbox and stays unresolved.
         if decision.function_name == ESCALATE:
@@ -258,7 +263,7 @@ def remediate_record(agent, executor, row, error_trace, clean):
 
         if result.get('status') == 'error':
             entry['error_after'] = f"Sandbox Exception: {result.get('message')}"
-            current_trace = entry['error_after']
+            current_trace = retry_feedback(decision, row, None, entry['error_after'], original_trace, tried)
             continue
 
         if result.get('status') == 'dropped':
@@ -269,8 +274,8 @@ def remediate_record(agent, executor, row, error_trace, clean):
                 status = 'dropped'
                 break
             entry['error_after'] = "Drop rejected: record is not a duplicate"
-            current_trace = (f"Rejected: 'deduplicate' only applies to duplicate records. "
-                             f"Original errors: {original_trace}")
+            current_trace = retry_feedback(decision, row, None,
+                                           "'deduplicate' only applies to duplicate records.", original_trace, tried)
             continue
 
         # 3. Re-validation with the SAME rules, against the batch's clean rows
@@ -284,7 +289,7 @@ def remediate_record(agent, executor, row, error_trace, clean):
             status, final_row = 'resolved', cleaned
             break
         entry['error_after'] = new_error
-        current_trace = f"Validation failed after applying fix: {new_error}"
+        current_trace = retry_feedback(decision, row, cleaned, new_error, original_trace, tried)
         row = cleaned            # keep partial progress for the next attempt
 
     outcome = {'status': status, 'row': final_row,

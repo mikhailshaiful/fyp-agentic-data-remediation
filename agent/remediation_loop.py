@@ -9,6 +9,7 @@ from dotenv import load_dotenv
 # Make the project root importable when run as `python agent/remediation_loop.py`
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), '..')))
 from agent.diagnoser import setup_agent
+from agent.retry_feedback import retry_feedback, describe
 from quality.validation import validate_row, DUPLICATE_KEY
 
 load_dotenv()
@@ -159,6 +160,7 @@ def run_remediation_loop():
         original_error_trace = current_error_trace
 
         is_resolved = False
+        tried = []   # every fix tried for this record, fed back on retry
 
         for attempt in range(1, MAX_RETRIES + 1):
             print(f"  Attempt {attempt}/{MAX_RETRIES} - Trace: {current_error_trace}")
@@ -172,6 +174,9 @@ def run_remediation_loop():
                 })
                 
                 print(f"    Agent chose: {decision.function_name} on '{decision.target_column}' with {decision.parameters}")
+
+                if decision.function_name != 'escalate':
+                    tried.append(describe(decision))
 
                 # The agent may decline to repair (12 Nov 2026 design fix): nothing is
                 # changed or executed, the record stays quarantined for a human.
@@ -201,7 +206,9 @@ def run_remediation_loop():
                 
                 if result.get("status") == "error":
                     print(f"    Sandbox Error: {result.get('message')}")
-                    current_error_trace = f"Sandbox Exception: {result.get('message')}"
+                    current_error_trace = retry_feedback(decision, row_dict, None,
+                                                         f"Sandbox Exception: {result.get('message')}",
+                                                         original_error_trace, tried)
                     
                     if engine:
                         pd.DataFrame([{
@@ -237,8 +244,9 @@ def run_remediation_loop():
                         is_resolved = True
                         break
                     print("    REJECTED: deduplicate chosen for a record that is not a duplicate.")
-                    current_error_trace = (f"Rejected: 'deduplicate' only applies to duplicate records. "
-                                           f"Original errors: {original_error_trace}")
+                    current_error_trace = retry_feedback(decision, row_dict, None,
+                                                         "'deduplicate' only applies to duplicate records.",
+                                                         original_error_trace, tried)
                     continue
 
                 cleaned_row = result.get("cleaned_row")
@@ -269,7 +277,8 @@ def run_remediation_loop():
                 else:
                     print(f"    FAILED VALIDATION: {new_error}")
                     # Feed new error back to agent in next loop
-                    current_error_trace = f"Validation failed after applying fix: {new_error}"
+                    current_error_trace = retry_feedback(decision, row_dict, cleaned_row, new_error,
+                                                         original_error_trace, tried)
                     row_dict = cleaned_row # Use the partially cleaned row for the next attempt
                     
             except Exception as e:
