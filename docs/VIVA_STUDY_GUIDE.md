@@ -449,3 +449,29 @@ own explanation, not proof of why it chose.
 - **Escalated vs unresolved:** escalated means the agent *declined* to repair (the new action). Unresolved means
   no fix passed the rules within 3 attempts. Both go to an engineer.
 - **Demo mode:** scripted preview data, clearly bannered, never in the database, never reported as results.
+
+
+## 14. The results and how to defend them (Session 10, 12 Nov 2026)
+
+### 14.1 The numbers to know by heart
+| | Baseline | Agent |
+|---|---|---|
+| Correct repairs (of 200) | **131** | 116 |
+| Silent corruptions | 53 | **29** (−45%) |
+| Auto-resolution rate | **92.0%** | 72.5% |
+| Repair accuracy (correct / resolved) | 71.2% | **80.0%** |
+| Unrecoverable IDs (40) | 40 fabricated "UNKNOWN" | **40 escalated** |
+| Novel variants correct (29) | 0 | 4 |
+| Time per record | 0.53 ms | 3.24 s (83% is the LLM call) |
+McNemar exact: baseline-only correct 19, agent-only 4, **p = 0.0026** → the baseline is significantly better on correctness.
+
+### 14.2 The one-sentence answer to the research question
+"A constrained, verified LLM agent is **safer** than static rules — fewer wrong values loaded and no invented identifiers — but **not more accurate**, and its safety comes from the library, the sandbox and the re-validation as much as from the model."
+
+### 14.3 Questions to expect
+- **"So your agent lost?"** On raw correctness, yes, and I report it. But correctness treats a silent corruption and an escalation as equally wrong. In a warehouse they are not: a wrong value spreads into every report (data cascades, Sambasivan et al.), an escalated record waits for a human. The agent loaded 24 fewer wrong values.
+- **"Why did it fail on encoding errors?"** Three causes in 16 records: 8 back-reference escaping errors (`\1` became a control character inside the JSON reply — an interface problem), 6 times it "decoded" mojibake into É instead of deleting it, 2 badly built patterns. The encoding rule only checks for Ã/Â/â€, so these passed. Fix proposed in Ch5 (structured replacement parameters).
+- **"Did you tune it on the test set?"** I ran a 3-record smoke test from the evaluation set before the scored run. It exposed infrastructure bugs (schema rejected by the API, nested schema corrupting values, retry feedback that gave no information). Fixes were compared on synthetic rows only, and are disclosed in Table 3.6. Nothing was changed after the scored run, even though I knew how to fix the escaping problem — that is why it is future work.
+- **"Did the retries help?"** Yes: 48 of 145 resolutions came after a failed attempt, 41 correct (27 currency repairs on attempt 2). This supports Huang et al.: self-correction works with **external** feedback (here, the validation rules plus what the last fix did).
+- **"What happened on the real data?"** 46 of 76 native faults are returns (negative quantity) — not errors, a warehouse policy question. The agent tried to set quantity = 1 (fabrication!), but null-impute only fills empty values and re-validation rejected it, so nothing wrong was loaded. Lesson: the safety layers caught what the model's judgement missed; such records should be routed, not repaired.
+- **"Is 3.24 s per record acceptable?"** For a daily batch, yes (200 records ≈ 11 min, < US$0.10). For streaming, no. Only 17% of the time is the safety layers.

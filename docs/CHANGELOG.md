@@ -530,7 +530,28 @@ file is read only at start-up.
 - Missing Customer ID (unrecoverable, 40): agent escalated 40/40 (0 silent); baseline filled all 40 with a placeholder (40 silent).
 - Novel variants (29): agent 4 correct / 13 silent; baseline 0 / 13. Word numbers ('two', 'sixteen'): 11 escalated, 1 null-impute.
 - Encoding (40): 21 correct, 16 silent, 3 unresolved. Silent errors come from two failure modes:
-  (a) backreference escaping — the model writes `\1` so it arrives as a control character or newline (`\u0001`, `\n1`), wiping parts of the description (about 10 cases);
-  (b) "repairing" mojibake into an accented letter (`Ã©` → `É`) instead of deleting it (about 6 cases).
+  (a) backreference escaping — the model writes `\1` so it arrives as a control character or newline (`\u0001`, `\n1`), wiping parts of the description (8 records);
+  (b) "repairing" mojibake into an accented letter (`Ã©` → `É`) instead of deleting it (6 records);
+  (c) a pattern that repeated part of the description (2 records). *(Counts corrected from the first estimate after checking all 16 records.)*
 - Currency novel ('£4-95', '295p'): 13/13 silent for both methods (both strip to 495 / 295).
 - Results committed as-is. No change has been made to the agent after seeing them.
+
+### 10.4 Decision: the run is reported as is (user: "Report run as is")
+- No change to the agent after the scored run. The escaping problem goes into Ch5 future work ("Safer parameter interface"), not into a rerun.
+
+### 10.5 Live run on the 76 native quarantined records (for the §4.4.6 dashboard figure)
+- `venv/bin/python -m agent.remediation_loop`, about 3 minutes, no exceptions. audit_log 0 → 160 rows; clean_data stays 924 (duplicates are dropped, not loaded).
+- 28 duplicates removed (attempt 1); 6 missing-Customer-ID records escalated (exactly the 6 Customer ID faults, 4 of which also have negative quantities); 42 returns/cancellations (negative Quantity, invoice prefix "C") unresolved after 3 attempts.
+- **Finding:** for the 42 returns the agent's reasoning says the value "cannot be recovered", yet it alternates null-impute {"impute_value": "1"} and type-coerce instead of escalating. null-impute only fills empty values, so nothing changed and re-validation rejected all attempts; no invented quantity reached the warehouse. Safety came from the constrained library + re-validation, not from the model's judgement. Reported in §4.4.6, not fixed.
+
+### 10.6 Dashboard: audit times were shown in UTC
+- Postgres runs in UTC (`CURRENT_TIMESTAMP`), so the audit trail showed 11:30 while the header said 19:34. `dashboard/metrics.py` `load_live()` now converts `audit_log.created_at` from UTC to the machine's local time. `clean_data.resolved_at` was already local (`pd.Timestamp.now()`), so it is unchanged.
+
+### 10.7 Dissertation results written into the master copy (tracked changes, author "Claude")
+- Backup first: `render/Dissertation_22006311_backup_before_results.docx` (master unchanged since 11:48; the `~$` lock file was stale from 11 Nov 22:43 and no process had the file open).
+- **Filled:** abstract results + conclusion (now 299 words, limit 300; two sentences shortened to fit), §4.1 run details (12 Nov, 282 calls, 1.41 per record, cost < US$0.10), Table 4.2 agent + difference columns (12 cells), §4.4 intro, §4.4.1–4.4.6, §4.5 Discussion (hypothesis, latency, CleanAgent/AI Committee, Huang et al. on retries, threats), §5.1 objectives (ii) and (iii) ("Objective (iii) was achieved"), §5.2 two new items (Safer parameter interface; Policy routing for native faults), placeholder removed.
+- **New figures:** Figure 4.2 (correct repairs per category, from `results/comparison/fig_accuracy_by_category.png`), Figure 4.3 (latency by stage, `fig_latency.png`), Figure 4.4 (live dashboard screenshot, 800 px, live mode not demo; copy in `figures/fig4_4_dashboard_live.png`).
+- **Method chapter kept in sync:** §3.6.2 (strict mode, nullable parameter fields; prompt decides "recoverable or escalate", Python regex syntax), §3.6.4 (new retry feedback), Table 3.6 sixth row (pre-run smoke-test corrections, with disclosure), "Five changes" → "Six changes", Appendix D re-synced with `agent/diagnoser.py` (43 → 88 lines).
+- Earlier insertions of mine were amended with nested tracked deletions, not rewritten, so their history stays visible. Validator: all checks passed, every change tracked.
+- PDF export: Ch1–References now end on printed page **49 of 50**. Tight; Figure 4.4 can be reduced if the user adds anything.
+- **For the user to check:** exact API cost on platform.openai.com → Usage (text says "less than US$0.10"); whether to replace Figure 4.4 with a sharper retina screenshot; update the TOC / List of Figures in Word (right-click → Update Field).

@@ -8,6 +8,7 @@ one success, not one in three).
 """
 import json
 import os
+from datetime import datetime
 
 import pandas as pd
 
@@ -45,6 +46,11 @@ def load_live(engine):
         clean = pd.read_sql('SELECT * FROM clean_data ORDER BY id DESC', engine)
     except Exception:
         clean = pd.DataFrame()
+    if not audit.empty and 'created_at' in audit.columns:
+        # Postgres runs in UTC (CURRENT_TIMESTAMP); show audit times in the machine's local time.
+        local_tz = datetime.now().astimezone().tzinfo
+        audit['created_at'] = (pd.to_datetime(audit['created_at']).dt.tz_localize('UTC')
+                               .dt.tz_convert(local_tz).dt.tz_localize(None))
     quarantine = pd.read_csv(QUARANTINE_FILE, dtype=str) if os.path.exists(QUARANTINE_FILE) else pd.DataFrame()
     for col in ('target_column', 'reasoning'):          # columns added on 12 Nov 2026
         if not audit.empty and col not in audit.columns:
