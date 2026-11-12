@@ -13,7 +13,7 @@ An autonomous, AI-powered data quality remediation pipeline that uses LLM agents
 ```
 Raw Data (Online Retail II)
     → Apache Airflow DAG (batch ingestion)
-    → Rule-Based Validation (quality checks)
+    → Great Expectations validation (8 rules + batch duplicate check)
     ├── Clean → PostgreSQL data warehouse
     └── Corrupted → Quarantine Zone
                     → AI Agent (GPT-4o-mini via LangChain)

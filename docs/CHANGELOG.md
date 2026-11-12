@@ -576,3 +576,26 @@ file is read only at start-up.
 
 ### 11.4 Open points for the student (guideline unclear or information missing)
 - Corresponding e-mail (yellow placeholder); whether the supervisor is listed as co-author; whether the 6-page limit includes references (assumed yes); the sample's "5,000 words" vs §6.4(c) "6 pages" (followed the stricter 6 pages); reference font/spacing not specified (11 pt single used); Acknowledgment order (§5.9 lists it last, the sample puts it before References — sample followed).
+
+## Session 12 — 12 Nov 2026: pre-submission audit (project, dissertation, technical paper)
+
+### 12.1 Project
+- Repo private; no `.env`, `FYP docs/`, dataset or backups tracked; no API key in history; only the noreply identity in commits.
+- Live stack: Airflow (healthy, no DAG import errors), PostgreSQL (924 clean rows; 160 audit rows over 76 records), dashboard on :8502 answering, sandbox image present.
+- Reproducibility: `evaluation.run_baseline` + `evaluation.compare` re-run; all counts and accuracies identical, only baseline timings moved (0.53 → 0.42 ms). Committed results restored with `git checkout -- results` so the reported numbers stay as reported.
+- Sandbox spot check: regex-replace repaired "£10" → 10 and passed re-validation; strip-and-cast left it unchanged and re-validation rejected it; `network_mode="none"` blocked a socket.
+- Lint (ruff, real-error rules only): 3 unused imports (`time` in remediation_loop.py; `pandas` and `deduplicate` in sandbox/executor.py). Cosmetic; **left unchanged** so the code stays identical to the evaluated version. `ruff` was installed into the venv for this check.
+- README architecture line corrected: "Rule-Based Validation" → "Great Expectations validation (8 rules + batch duplicate check)".
+
+### 12.2 Dissertation (read-only check of the saved master, 19:42)
+- Order matches guideline §6.3; margins 25/25/25 mm + 40 mm left; TNR 12, chapter headings 14 pt bold caps centred, sub-headings 12 pt bold; code 8 pt; roman front-matter numbering then arabic; 52 references, all cited, IEEE, numbered in order of first citation.
+- **Errors found, for the student to fix in Word (master is user-owned):**
+  1. Captions of Figures 4.2, 4.3 and 4.4 were inserted by Claude (Session 10) with the List-of-Figures entry style (`TOC1`) instead of `FigureCaption`: they render left-aligned, and an Update Field of the List of Figures will not pick them up. Fix: apply style FigureCaption to each.
+  2. §4.4.5 and §4.5 say 27 currency repairs came after a retry; correct figure is 22 correct (27 resolved, 5 of them wrong). 41-of-48 is right.
+- Still pending from before: semester placeholder on title page (2 places); accept all tracked changes; update TOC / List of Figures / List of Tables; supervisor signature.
+- **Incident:** exporting a scratch copy of the dissertation to PDF (accept revisions + update TOC via AppleScript) crashed Word at 23:24. The master file on disk was not touched (still 19:42, same size). Word's AutoRecovery file from 21:45 was copied to `FYP docs/dissertation/AutoRecovery_backup_2145/` in case it holds unsaved edits. No further Word automation this session.
+
+### 12.3 Technical paper
+- Re-checked against §5.9, §6.2, §6.4(c), App. 10-1 and Form 15: still compliant (6 pages, 13-word title, 222-word abstract, 6 keywords, 19 references cited in order, figures JPEG 300 dpi). All numbers match `results/` and the dissertation.
+- One clarity issue: Results says "46 returns, 28 duplicates and 6 rows without a customer identifier" (sums to 80 for 76 records) and later "the 42 returns" without explaining the 4-record overlap. Not changed yet (needs a Word PDF re-export).
+- Still open: corresponding e-mail placeholder; co-author decision.
