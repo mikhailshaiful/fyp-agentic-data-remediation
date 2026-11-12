@@ -600,3 +600,8 @@ file is read only at start-up.
 - Clarity fix applied (student approved): Results now reads "42 returns with negative quantities, 28 duplicates, 2 rows without a customer identifier and 4 returns also lacking one" (sums to 76), and the live-run sentence reads "On the other 42 returns". `build/paper.js` edited, .docx rebuilt (self-checks pass: 13-word title, 222-word abstract, 6 keywords, 19 references). Backups: scratchpad `paper_before_s12.js`, `TechnicalPaper_before_s12.docx`.
 - PDF re-exported through Word at 23:32, after the student confirmed Word had no documents open: still **6 pages** (references on page 6); both corrected sentences on page 4 checked visually.
 - Still open: corresponding e-mail placeholder; co-author decision.
+
+### 12.4 Track Changes switched off (student request, 23:38)
+- Checked first: the master was still the 19:42 save, so none of the Session 12 fixes (semester, Figure 4.2–4.4 caption style, 27 → 22) are in it yet. Word's AutoRecovery folder was emptied when Word closed; the 21:45 copy in `AutoRecovery_backup_2145/` was compared by text and shows no edits missing from the saved file.
+- Word had no documents open. Backup: `render/Dissertation_22006311_backup_before_trackchanges_off.docx`. Only change: removed `<w:trackRevisions/>` from `word/settings.xml` (the Track Changes switch). Verified that no other part of the file changed. The 286 insertions and 178 deletions already tracked remain and still have to be accepted (Review → Accept → Accept All Changes).
+- Noted for the student, not changed: their own edit in §1.1 reads "a detect-and-halt model where if a violation is reported, …" ("in which, if a violation is reported, …" reads better).
