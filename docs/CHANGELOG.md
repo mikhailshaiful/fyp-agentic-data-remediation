@@ -523,3 +523,14 @@ file is read only at start-up.
   - *Regex dialect unstated.* The model wrote `$1` (JavaScript) for a captured group; the library uses Python `re.sub` (`\1`). The tool description now says so.
 - **Result of the 3-record smoke test after the fixes:** missing Customer ID → escalated (attempt 1); encoding error → resolved (attempt 1); '48 units' → strip-and-cast fails, feedback, regex-replace `\1` → resolved (attempt 2). Mock regression unchanged (184 / 131 / 53 / 0 FP).
 - **Disclosure for Table 3.6:** all fixes in 10.1–10.2 were made after a 3-record smoke test drawn from the evaluation set; the comparison tests for the schema and the escalate wording used synthetic rows only.
+
+### 10.3 Full agent run (200 injected faults, GPT-4o-mini, sandbox, max 3 attempts) — finished 15:52
+- 282 LLM calls, 0 infrastructure stops, 51 agent escalations. Mock agent NOT used; these are the real results (`results/agent_*`, `results/comparison/`).
+- Agent vs baseline: correct 116 vs 131; silent corruptions 29 vs 53; auto-resolution 72.5% vs 92.0%; repair accuracy 80.0% vs 71.2%; end-to-end 58.0% vs 65.5%; FP 0 vs 0; latency 3.24 s vs 0.53 ms per record. McNemar exact p = 0.0026 (baseline-only correct 19, agent-only correct 4).
+- Missing Customer ID (unrecoverable, 40): agent escalated 40/40 (0 silent); baseline filled all 40 with a placeholder (40 silent).
+- Novel variants (29): agent 4 correct / 13 silent; baseline 0 / 13. Word numbers ('two', 'sixteen'): 11 escalated, 1 null-impute.
+- Encoding (40): 21 correct, 16 silent, 3 unresolved. Silent errors come from two failure modes:
+  (a) backreference escaping — the model writes `\1` so it arrives as a control character or newline (`\u0001`, `\n1`), wiping parts of the description (about 10 cases);
+  (b) "repairing" mojibake into an accented letter (`Ã©` → `É`) instead of deleting it (about 6 cases).
+- Currency novel ('£4-95', '295p'): 13/13 silent for both methods (both strip to 495 / 295).
+- Results committed as-is. No change has been made to the agent after seeing them.

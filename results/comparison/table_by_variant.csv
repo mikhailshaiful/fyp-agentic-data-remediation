@@ -1,0 +1,4 @@
+Variant,Faults,Baseline correct,Agent correct,Baseline silent,Agent silent
+anticipated,131,131 (100%),112 (85%),0,16
+novel,29,0 (0%),4 (14%),13,13
+unrecoverable,40,0 (0%),0 (0%),40,0

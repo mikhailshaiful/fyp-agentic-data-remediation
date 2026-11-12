@@ -1,0 +1,12 @@
+{
+  "method": "agent",
+  "agent": "openai",
+  "model": "gpt-4o-mini",
+  "temperature": 0,
+  "executor": "sandbox",
+  "max_retries": 3,
+  "records": 200,
+  "llm_calls": 282,
+  "agent_escalations": 51,
+  "finished_at": "2026-11-12T15:52:33"
+}

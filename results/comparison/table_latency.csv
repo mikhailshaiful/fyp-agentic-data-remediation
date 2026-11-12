@@ -1,0 +1,5 @@
+Method,Stage,Mean s per record
+Rule-based baseline,Rules + re-validation,0.53 ms
+Agentic (GPT-4o-mini),LLM decision,2.68 s
+Agentic (GPT-4o-mini),Sandbox execution,461.75 ms
+Agentic (GPT-4o-mini),Re-validation,100.70 ms

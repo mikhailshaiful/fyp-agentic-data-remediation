@@ -1,0 +1,204 @@
+method,record_key,category,variant,column,true_value,injected_value,final_value,status,detected,resolved,correct,silent_corruption,attempts,seconds
+agent,gt:0910:346300,currency_symbol,anticipated,Price,3.75,3.75 GBP,3.75,resolved,True,True,True,False,1,2.527748166990932
+agent,gt:0910:485567,type_mismatch,anticipated,Quantity,24,24 units,24,resolved,True,True,True,False,2,5.174487832991872
+agent,gt:0910:436738,null_injection,unrecoverable,Customer ID,13615,,,unresolved,True,False,False,False,1,1.9768495419993997
+agent,gt:0910:94985#dup,duplicate_record,anticipated,_record,REMOVE (copy of gt:0910:94985),exact copy,,dropped,True,True,True,False,1,2.3109461249841843
+agent,gt:0910:94181,encoding_error,anticipated,Description,SET OF 2 ROUND TINS DUTCH CHEESE,SET OF 2Ã¨ ROUND TINS DUTCH CHEESE,SET OF 2 ROUND TINS DUTCH CHEESE,resolved,True,True,True,False,1,3.1369286669942085
+agent,gt:0910:328887,currency_symbol,novel,Price,4.95,£4-95,495,resolved,True,True,False,True,1,2.2806668329867534
+agent,gt:0910:453457,type_mismatch,novel,Quantity,2,two,,unresolved,True,False,False,False,2,3.992723041010322
+agent,gt:1011:127438,null_injection,unrecoverable,Customer ID,12867,,,unresolved,True,False,False,False,1,1.7233438330003992
+agent,gt:0910:234813#dup,duplicate_record,anticipated,_record,REMOVE (copy of gt:0910:234813),exact copy,,dropped,True,True,True,False,1,2.2472035420069005
+agent,gt:1011:81445,encoding_error,anticipated,Description,JUMBO BAG SCANDINAVIAN PAISLEY,JUMBOÃ© BAG SCANDINAVIAN PAISLEY,JUMBOÉ BAG SCANDINAVIAN PAISLEY,resolved,True,True,False,True,1,2.2083256249898113
+agent,gt:1011:34683,currency_symbol,novel,Price,2.95,295p,295,resolved,True,True,False,True,2,5.016536083014216
+agent,gt:1011:425795,type_mismatch,novel,Quantity,1,one,,unresolved,True,False,False,False,3,7.531205624982249
+agent,gt:0910:520201,null_injection,unrecoverable,Customer ID,14796,,,unresolved,True,False,False,False,1,1.9560945830016863
+agent,gt:1011:265952#dup,duplicate_record,anticipated,_record,REMOVE (copy of gt:1011:265952),exact copy,,dropped,True,True,True,False,1,3.163805542018963
+agent,gt:1011:204303,encoding_error,anticipated,Description,ENAMEL PINK TEA CONTAINER,ENAMEL� PINK TEA CONTAINER,ENAMEL PINK TEA CONTAINER,resolved,True,True,True,False,1,2.3875947080086917
+agent,gt:0910:366678,currency_symbol,anticipated,Price,0.42,$ 0.42,0.42,resolved,True,True,True,False,2,6.859055708016967
+agent,gt:1011:486214,type_mismatch,anticipated,Quantity,20,20 units,20,resolved,True,True,True,False,2,4.546186916995794
+agent,gt:1011:148783,null_injection,unrecoverable,Customer ID,14449,,,unresolved,True,False,False,False,1,1.8303599589853548
+agent,gt:1011:289634#dup,duplicate_record,anticipated,_record,REMOVE (copy of gt:1011:289634),exact copy,,dropped,True,True,True,False,1,2.353806541999802
+agent,gt:0910:216978,encoding_error,anticipated,Description,ENAMEL FLOWER JUG CREAM,ENAMEL FLOWER JUGÃ© CREAM,"
+1 CREAM",resolved,True,True,False,True,1,2.338882166019175
+agent,gt:1011:298289,currency_symbol,anticipated,Price,1.65,£ 1.65,1.65,resolved,True,True,True,False,2,4.703577000007499
+agent,gt:1011:276766,type_mismatch,anticipated,Quantity,10,10.0,10,resolved,True,True,True,False,1,2.104633750015637
+agent,gt:0910:80472,null_injection,unrecoverable,Customer ID,16945,,,unresolved,True,False,False,False,1,1.6914257079770323
+agent,gt:1011:218006#dup,duplicate_record,anticipated,_record,REMOVE (copy of gt:1011:218006),exact copy,,dropped,True,True,True,False,1,2.4398917079961393
+agent,gt:0910:39302,encoding_error,anticipated,Description,POCKET BAG BLUE PAISLEY RED SPOT,POCKET BAG BLUEÃ© PAISLEY RED SPOT,	ext{BLUE} PAISLEY RED SPOT,resolved,True,True,False,True,1,2.5318890000053216
+agent,gt:0910:154836,currency_symbol,anticipated,Price,7.49,£7.49,7.49,resolved,True,True,True,False,2,4.891937374981353
+agent,gt:0910:166461,type_mismatch,anticipated,Quantity,1,1.0,1,resolved,True,True,True,False,1,2.417657916987082
+agent,gt:1011:413099,null_injection,unrecoverable,Customer ID,17841,,,unresolved,True,False,False,False,1,2.7021062079875264
+agent,gt:0910:524665#dup,duplicate_record,anticipated,_record,REMOVE (copy of gt:0910:524665),exact copy,,dropped,True,True,True,False,1,2.074871709017316
+agent,gt:0910:91794,encoding_error,anticipated,Description,RETRO SPOT CANDLE  LARGE,RETROâ€™ SPOT CANDLE  LARGE,RETRO SPOT CANDLE  LARGE,resolved,True,True,True,False,1,2.0329567920125555
+agent,gt:0910:338998,currency_symbol,anticipated,Price,5.95,5.95 GBP,5.95,resolved,True,True,True,False,2,4.435537959012436
+agent,gt:0910:395103,type_mismatch,anticipated,Quantity,12,qty:12,12,resolved,True,True,True,False,1,2.4931483330146875
+agent,gt:0910:180696,null_injection,unrecoverable,Customer ID,17677,,,unresolved,True,False,False,False,1,1.7935295829956885
+agent,gt:1011:218478#dup,duplicate_record,anticipated,_record,REMOVE (copy of gt:1011:218478),exact copy,,dropped,True,True,True,False,1,1.9804576250026003
+agent,gt:1011:489496,encoding_error,anticipated,Description,LUNCH BAG PINK POLKADOT,LUNCH BAG PINKâ€™ POLKADOT, POLKADOT,resolved,True,True,False,True,1,2.4041521250037476
+agent,gt:0910:389593,currency_symbol,novel,Price,3.25,£3-25,325,resolved,True,True,False,True,1,2.446583457989618
+agent,gt:1011:150099,type_mismatch,anticipated,Quantity,6,6 pcs,6,resolved,True,True,True,False,2,4.874379374989076
+agent,gt:1011:458891,null_injection,unrecoverable,Customer ID,14125,,,unresolved,True,False,False,False,1,1.633833666011924
+agent,gt:1011:344516#dup,duplicate_record,anticipated,_record,REMOVE (copy of gt:1011:344516),exact copy,,dropped,True,True,True,False,1,2.048339582979679
+agent,gt:0910:272939,encoding_error,anticipated,Description,GLASS JAR DAISY FRESH COTTON WOOL,GLASS JAR DAISY FRESH COTTON� WOOL,GLASS JAR DAISY FRESH COTTON WOOL,resolved,True,True,True,False,1,2.5539250829897355
+agent,gt:0910:299271,currency_symbol,novel,Price,2.95,295p,295,resolved,True,True,False,True,1,2.1038214169966523
+agent,gt:0910:165174,type_mismatch,anticipated,Quantity,2,2 pcs,2,resolved,True,True,True,False,2,4.288337540987413
+agent,gt:0910:474168,null_injection,unrecoverable,Customer ID,17432,,,unresolved,True,False,False,False,1,1.7739848750061356
+agent,gt:1011:364976#dup,duplicate_record,anticipated,_record,REMOVE (copy of gt:1011:364976),exact copy,,dropped,True,True,True,False,1,2.4221968749770895
+agent,gt:0910:130224,encoding_error,anticipated,Description,SQUARE CHERRY BLOSSOM CABINET,SQUAREÃ¨ CHERRY BLOSSOM CABINET,SQUARE CHERRY BLOSSOM CABINET,resolved,True,True,True,False,1,2.517103167017922
+agent,gt:0910:77008,currency_symbol,anticipated,Price,3.25,$ 3.25,3.25,resolved,True,True,True,False,2,5.358756333007477
+agent,gt:1011:164653,type_mismatch,anticipated,Quantity,2,2 units,2,resolved,True,True,True,False,2,4.353396582999267
+agent,gt:1011:275903,null_injection,unrecoverable,Customer ID,16241,,,unresolved,True,False,False,False,1,1.8346782500157133
+agent,gt:0910:426268#dup,duplicate_record,anticipated,_record,REMOVE (copy of gt:0910:426268),exact copy,,dropped,True,True,True,False,1,2.453547625016654
+agent,gt:0910:70924,encoding_error,anticipated,Description,METAL SHELF WITH RAIL ,METAL SHELF WITHÂ RAIL ,METAL SHELF WITH RAIL ,resolved,True,True,True,False,1,2.3876648750156164
+agent,gt:0910:245224,currency_symbol,novel,Price,2.95,£2-95,295,resolved,True,True,False,True,1,2.2641117080056574
+agent,gt:1011:473089,type_mismatch,novel,Quantity,1,one,,unresolved,True,False,False,False,3,7.283137709018774
+agent,gt:0910:296692,null_injection,unrecoverable,Customer ID,15260,,,unresolved,True,False,False,False,1,1.6653002919920254
+agent,gt:1011:194916#dup,duplicate_record,anticipated,_record,REMOVE (copy of gt:1011:194916),exact copy,,dropped,True,True,True,False,1,2.410997208004119
+agent,gt:0910:268430,encoding_error,anticipated,Description,SQUARE MIRROR CURTAIN,SQUARE MIRRORâ€™ CURTAIN,SQUARE MIRROR SQUARE MIRROR,resolved,True,True,False,True,1,2.2105071659898385
+agent,gt:1011:155162,currency_symbol,anticipated,Price,2.1,2.1 GBP,2.1,resolved,True,True,True,False,2,4.479649542015977
+agent,gt:1011:277784,type_mismatch,anticipated,Quantity,4,4 pcs,4,resolved,True,True,True,False,2,4.84005516700563
+agent,gt:0910:139619,null_injection,unrecoverable,Customer ID,12477,,,unresolved,True,False,False,False,1,1.7923700840037782
+agent,gt:1011:104002#dup,duplicate_record,anticipated,_record,REMOVE (copy of gt:1011:104002),exact copy,,dropped,True,True,True,False,1,2.01199558400549
+agent,gt:0910:431649,encoding_error,anticipated,Description,REGENCY MIRROR WITH SHUTTERS,REGENCY MIRROR� WITH SHUTTERS,REGENCY MIRROR WITH SHUTTERS,resolved,True,True,True,False,1,2.423336416017264
+agent,gt:1011:198636,currency_symbol,anticipated,Price,1.25,£ 1.25,1.25,resolved,True,True,True,False,2,4.451243249990512
+agent,gt:1011:171098,type_mismatch,anticipated,Quantity,6,qty:6,6,resolved,True,True,True,False,1,2.354537834005896
+agent,gt:0910:443871,null_injection,unrecoverable,Customer ID,17428,,,unresolved,True,False,False,False,1,1.748106832994381
+agent,gt:1011:307631#dup,duplicate_record,anticipated,_record,REMOVE (copy of gt:1011:307631),exact copy,,dropped,True,True,True,False,1,2.0188154999923427
+agent,gt:0910:271796,encoding_error,anticipated,Description,VIP LUGGAGE TAG ,VIP LUGGAGEÃ© TAG ,VIP LUGGAGE TAG ,resolved,True,True,True,False,1,2.6297062920057215
+agent,gt:0910:109605,currency_symbol,anticipated,Price,5.95,£5.95,5.95,resolved,True,True,True,False,2,4.776871166017372
+agent,gt:0910:48483,type_mismatch,anticipated,Quantity,2,qty:2,2,resolved,True,True,True,False,2,4.631249625002965
+agent,gt:0910:340200,null_injection,unrecoverable,Customer ID,12990,,,unresolved,True,False,False,False,1,1.6563768750056624
+agent,gt:0910:140483#dup,duplicate_record,anticipated,_record,REMOVE (copy of gt:0910:140483),exact copy,,dropped,True,True,True,False,1,2.177744749991689
+agent,gt:1011:110587,encoding_error,anticipated,Description,RIBBON REEL HEARTS DESIGN ,RIBBON REELâ€™ HEARTS DESIGN ,HEARTS DESIGN ,resolved,True,True,False,True,1,2.6289695000159554
+agent,gt:1011:79526,currency_symbol,novel,Price,3.95,395p,395,resolved,True,True,False,True,2,5.025990791997174
+agent,gt:0910:291457,type_mismatch,anticipated,Quantity,24,24 pcs,24,resolved,True,True,True,False,2,4.1755074160173535
+agent,gt:1011:516212,null_injection,unrecoverable,Customer ID,12429,,,unresolved,True,False,False,False,1,1.7718224999844097
+agent,gt:0910:437708#dup,duplicate_record,anticipated,_record,REMOVE (copy of gt:0910:437708),exact copy,,dropped,True,True,True,False,1,2.0145081669907086
+agent,gt:0910:485010,encoding_error,anticipated,Description,JUMBO BAG RED RETROSPOT,JUMBO BAG REDÃ¨ RETROSPOT,"
+1 RETROSPOT",resolved,True,True,False,True,1,2.2712891249975655
+agent,gt:1011:145241,currency_symbol,anticipated,Price,8.5,£ 8.5,8.5,resolved,True,True,True,False,2,4.723975957982475
+agent,gt:0910:400600,type_mismatch,novel,Quantity,1,one,,unresolved,True,False,False,False,3,7.2138841659761965
+agent,gt:1011:356249,null_injection,unrecoverable,Customer ID,14911,,,unresolved,True,False,False,False,1,2.0503984579991084
+agent,gt:0910:188004#dup,duplicate_record,anticipated,_record,REMOVE (copy of gt:0910:188004),exact copy,,dropped,True,True,True,False,1,2.2306574160174932
+agent,gt:1011:87072,encoding_error,anticipated,Description,CHOC TRUFFLE GOLD TRINKET POT ,CHOC TRUFFLE GOLDÃ© TRINKET POT ,,unresolved,True,False,False,False,3,8.29326720899553
+agent,gt:0910:342313,currency_symbol,novel,Price,3.75,£3-75,375,resolved,True,True,False,True,1,2.5172192500031088
+agent,gt:0910:308797,type_mismatch,anticipated,Quantity,6,6 units,6,resolved,True,True,True,False,2,4.459012583974982
+agent,gt:0910:418137,null_injection,unrecoverable,Customer ID,13547,,,unresolved,True,False,False,False,1,1.788479290989926
+agent,gt:1011:200370#dup,duplicate_record,anticipated,_record,REMOVE (copy of gt:1011:200370),exact copy,,dropped,True,True,True,False,1,1.986937375011621
+agent,gt:0910:497290,encoding_error,anticipated,Description,"WHITE TEA,COFFEE,SUGAR JARS","WHITE TEA,COFFEE,SUGARâ€™ JARS","WHITE TEA,COFFEE,SUGAR JARS",resolved,True,True,True,False,1,2.2899764579779003
+agent,gt:0910:331398,currency_symbol,anticipated,Price,1.06,£1.06,1.06,resolved,True,True,True,False,2,4.896820125024533
+agent,gt:1011:505761,type_mismatch,novel,Quantity,1,one,,unresolved,True,False,False,False,3,6.969643832999282
+agent,gt:0910:417409,null_injection,unrecoverable,Customer ID,16418,,,unresolved,True,False,False,False,1,1.7998979999974836
+agent,gt:0910:93895#dup,duplicate_record,anticipated,_record,REMOVE (copy of gt:0910:93895),exact copy,,dropped,True,True,True,False,1,2.0799867500027176
+agent,gt:1011:31386,encoding_error,anticipated,Description,FELTCRAFT DOLL MOLLY,FELTCRAFTÃ© DOLL MOLLY,FELTCRAFTÉ DOLL MOLLY,resolved,True,True,False,True,1,2.470066624984611
+agent,gt:0910:92164,currency_symbol,novel,Price,1.65,165p,165,resolved,True,True,False,True,2,4.826091958995676
+agent,gt:0910:197638,type_mismatch,novel,Quantity,10,ten,,unresolved,True,False,False,False,3,6.174001459003193
+agent,gt:1011:33642,null_injection,unrecoverable,Customer ID,18176,,,unresolved,True,False,False,False,1,1.931859375006752
+agent,gt:0910:488861#dup,duplicate_record,anticipated,_record,REMOVE (copy of gt:0910:488861),exact copy,,dropped,True,True,True,False,1,2.1229429579980206
+agent,gt:0910:419582,encoding_error,anticipated,Description,WHITE WOOD GARDEN PLANT LADDER,WHITE WOOD GARDENÃ© PLANT LADDER,WHITE WOOD GARDEN É PLANT LADDER,resolved,True,True,False,True,1,2.242924915975891
+agent,gt:0910:265148,currency_symbol,novel,Price,0.42,42p,42,resolved,True,True,False,True,2,4.812642208009493
+agent,gt:0910:98679,type_mismatch,anticipated,Quantity,24,24.0,24,resolved,True,True,True,False,1,2.5075069580052514
+agent,gt:0910:89853,null_injection,unrecoverable,Customer ID,12872,,,unresolved,True,False,False,False,1,1.634040750010172
+agent,gt:1011:330953#dup,duplicate_record,anticipated,_record,REMOVE (copy of gt:1011:330953),exact copy,,dropped,True,True,True,False,1,1.9654677920043468
+agent,gt:1011:312183,encoding_error,anticipated,Description,CERAMIC PIRATE CHEST MONEY BANK,CERAMIC PIRATEÃ© CHEST MONEY BANK,CERAMIC PIRATE É CHEST MONEY BANK,resolved,True,True,False,True,1,2.329991375008831
+agent,gt:1011:49597,currency_symbol,anticipated,Price,1.25,$ 1.25,1.25,resolved,True,True,True,False,2,4.791653624997707
+agent,gt:0910:341473,type_mismatch,anticipated,Quantity,36,36.0,36,resolved,True,True,True,False,1,2.1249267910025083
+agent,gt:1011:425621,null_injection,unrecoverable,Customer ID,16923,,,unresolved,True,False,False,False,1,1.7488219999941066
+agent,gt:1011:181181#dup,duplicate_record,anticipated,_record,REMOVE (copy of gt:1011:181181),exact copy,,dropped,True,True,True,False,1,2.2329216660000384
+agent,gt:0910:447864,encoding_error,anticipated,Description,GLAMOROUS  MUG,GLAMOROUS â€™ MUG,,unresolved,True,False,False,False,3,7.587600875005592
+agent,gt:0910:283209,currency_symbol,anticipated,Price,7.49,7.49 GBP,7.49,resolved,True,True,True,False,1,2.3457112920004874
+agent,gt:1011:214272,type_mismatch,anticipated,Quantity,2,2.0,2,resolved,True,True,True,False,1,2.0698939169815276
+agent,gt:0910:8670,null_injection,unrecoverable,Customer ID,12949,,,unresolved,True,False,False,False,1,2.0774986250035
+agent,gt:0910:402857#dup,duplicate_record,anticipated,_record,REMOVE (copy of gt:0910:402857),exact copy,,dropped,True,True,True,False,1,2.2274898330215365
+agent,gt:1011:231253,encoding_error,anticipated,Description,LARGE CAKE TOWEL PINK SPOTS,LARGE CAKE TOWELÃ¨ PINK SPOTS,LARGE CAKE TOWEL PINK SPOTS,resolved,True,True,True,False,3,6.600593417009804
+agent,gt:0910:159558,currency_symbol,novel,Price,0.85,85p,85,resolved,True,True,False,True,2,5.385238374990877
+agent,gt:1011:354768,type_mismatch,novel,Quantity,12,twelve,12,resolved,True,True,True,False,2,4.313312625017716
+agent,gt:0910:381918,null_injection,unrecoverable,Customer ID,15179,,,unresolved,True,False,False,False,1,1.727744083997095
+agent,gt:1011:280873#dup,duplicate_record,anticipated,_record,REMOVE (copy of gt:1011:280873),exact copy,,dropped,True,True,True,False,1,1.9880991249810904
+agent,gt:1011:132852,encoding_error,anticipated,Description,HOME SWEET HOME METAL SIGN ,HOME SWEETâ€™ HOME METAL SIGN , HOME METAL SIGN ,resolved,True,True,False,True,1,2.189272166986484
+agent,gt:1011:489855,currency_symbol,anticipated,Price,3.75,£ 3.75,3.75,resolved,True,True,True,False,2,5.0321405829745345
+agent,gt:0910:408501,type_mismatch,novel,Quantity,3,three,,unresolved,True,False,False,False,3,6.390576500009047
+agent,gt:1011:128348,null_injection,unrecoverable,Customer ID,13869,,,unresolved,True,False,False,False,1,2.1659825420065317
+agent,gt:0910:441564#dup,duplicate_record,anticipated,_record,REMOVE (copy of gt:0910:441564),exact copy,,dropped,True,True,True,False,1,2.2149359169998206
+agent,gt:0910:497694,encoding_error,anticipated,Description,TURQUOISE CHRISTMAS TREE ,TURQUOISEÂ CHRISTMAS TREE ,TURQUOISE CHRISTMAS TREE ,resolved,True,True,True,False,1,2.1724853750201873
+agent,gt:0910:464702,currency_symbol,anticipated,Price,4.95,4.95 GBP,4.95,resolved,True,True,True,False,1,2.2028988329984713
+agent,gt:1011:129297,type_mismatch,novel,Quantity,1,one,1,resolved,True,True,True,False,3,8.040853415994206
+agent,gt:1011:361516,null_injection,unrecoverable,Customer ID,14096,,,unresolved,True,False,False,False,1,1.8449707919789944
+agent,gt:0910:148751#dup,duplicate_record,anticipated,_record,REMOVE (copy of gt:0910:148751),exact copy,,dropped,True,True,True,False,1,1.9992757499858271
+agent,gt:1011:388938,encoding_error,anticipated,Description,RED  HARMONICA IN BOX ,RED  HARMONICA IN BOXÃ© ,"
+1",resolved,True,True,False,True,1,2.192574707994936
+agent,gt:0910:340176,currency_symbol,novel,Price,4.95,495p,495,resolved,True,True,False,True,1,2.464343291998375
+agent,gt:1011:143290,type_mismatch,novel,Quantity,8,eight,,unresolved,True,False,False,False,3,7.120054375001928
+agent,gt:0910:405688,null_injection,unrecoverable,Customer ID,12820,,,unresolved,True,False,False,False,1,1.6778936249902472
+agent,gt:1011:88602#dup,duplicate_record,anticipated,_record,REMOVE (copy of gt:1011:88602),exact copy,,dropped,True,True,True,False,1,2.0469203749962617
+agent,gt:0910:257927,encoding_error,anticipated,Description,60 TEATIME FAIRY CAKE CASES,60 TEATIME FAIRY CAKEÃ¨ CASES,60 TEATIME FAIRY CAKE60 TEATIME FAIRY CAKE CASES,resolved,True,True,False,True,3,8.03726258399547
+agent,gt:0910:222503,currency_symbol,anticipated,Price,1.95,£ 1.95,1.95,resolved,True,True,True,False,2,4.643841499986593
+agent,gt:1011:413220,type_mismatch,anticipated,Quantity,1,1 units,1,resolved,True,True,True,False,2,4.440041000023484
+agent,gt:0910:410091,null_injection,unrecoverable,Customer ID,16746,,,unresolved,True,False,False,False,1,1.9866041250061244
+agent,gt:1011:134747#dup,duplicate_record,anticipated,_record,REMOVE (copy of gt:1011:134747),exact copy,,dropped,True,True,True,False,1,2.105595542001538
+agent,gt:0910:26659,encoding_error,anticipated,Description,DINOSAUR HEIGHT CHART STICKER SET,DINOSAUR HEIGHT CHARTÃ¨ STICKER SET,DINOSAUR HEIGHT CHART STICKER SET,resolved,True,True,True,False,1,2.921454166993499
+agent,gt:1011:289898,currency_symbol,anticipated,Price,2.08,£ 2.08,2.08,resolved,True,True,True,False,2,4.498471250000875
+agent,gt:0910:316183,type_mismatch,anticipated,Quantity,3,qty:3,3,resolved,True,True,True,False,1,2.2661169579951093
+agent,gt:1011:205565,null_injection,unrecoverable,Customer ID,15622,,,unresolved,True,False,False,False,1,1.8746836250065826
+agent,gt:1011:376121#dup,duplicate_record,anticipated,_record,REMOVE (copy of gt:1011:376121),exact copy,,dropped,True,True,True,False,1,2.3300497090094723
+agent,gt:1011:263508,encoding_error,anticipated,Description,LUNCH BAG WOODLAND,LUNCH BAGÃ© WOODLAND,LUNCH BAG É WOODLAND,resolved,True,True,False,True,3,6.937165332987206
+agent,gt:0910:154005,currency_symbol,anticipated,Price,4.95,$ 4.95,4.95,resolved,True,True,True,False,2,5.347357958002249
+agent,gt:1011:218265,type_mismatch,anticipated,Quantity,10,10.0,10,resolved,True,True,True,False,1,2.57682562500122
+agent,gt:1011:34461,null_injection,unrecoverable,Customer ID,12417,,,unresolved,True,False,False,False,1,1.7684170420106966
+agent,gt:1011:151025#dup,duplicate_record,anticipated,_record,REMOVE (copy of gt:1011:151025),exact copy,,dropped,True,True,True,False,1,2.133999625017168
+agent,gt:0910:443770,encoding_error,anticipated,Description,VINTAGE ROSE BEAD BRACELET BLACK,VINTAGE ROSE BEAD BRACELETÂ BLACK,VINTAGE ROSE BEAD BRACELET BLACK,resolved,True,True,True,False,1,2.3786326669796836
+agent,gt:0910:234457,currency_symbol,anticipated,Price,0.19,0.19 GBP,0.19,resolved,True,True,True,False,1,2.252931792027084
+agent,gt:1011:124805,type_mismatch,novel,Quantity,6,six,,unresolved,True,False,False,False,3,6.929788749985164
+agent,gt:1011:266612,null_injection,unrecoverable,Customer ID,14044,,,unresolved,True,False,False,False,1,2.8355578329938
+agent,gt:1011:494284#dup,duplicate_record,anticipated,_record,REMOVE (copy of gt:1011:494284),exact copy,,dropped,True,True,True,False,1,2.417712416005088
+agent,gt:0910:367293,encoding_error,anticipated,Description,FRENCH WC SIGN BLUE METAL,FRENCHÃ© WC SIGN BLUE METAL,FRENCHÉ WC SIGN BLUE METAL,resolved,True,True,False,True,1,2.3465017919952516
+agent,gt:0910:88161,currency_symbol,anticipated,Price,12.75,£12.75,12.75,resolved,True,True,True,False,2,4.969966249977006
+agent,gt:0910:114902,type_mismatch,novel,Quantity,2,two,,unresolved,True,False,False,False,3,6.414830333000282
+agent,gt:1011:428942,null_injection,unrecoverable,Customer ID,14808,,,unresolved,True,False,False,False,1,1.8129607919836417
+agent,gt:0910:42101#dup,duplicate_record,anticipated,_record,REMOVE (copy of gt:0910:42101),exact copy,,dropped,True,True,True,False,1,2.1033423749904614
+agent,gt:1011:198456,encoding_error,anticipated,Description,FELTCRAFT BUTTERFLY HEARTS,FELTCRAFTÂ BUTTERFLY HEARTS,FELTCRAFT BUTTERFLY HEARTS,resolved,True,True,True,False,1,2.30738095799461
+agent,gt:0910:124586,currency_symbol,anticipated,Price,2.55,2.55 GBP,2.55,resolved,True,True,True,False,1,2.2390961250057444
+agent,gt:1011:285231,type_mismatch,novel,Quantity,16,sixteen,,unresolved,True,False,False,False,3,6.746523542009527
+agent,gt:1011:532695,null_injection,unrecoverable,Customer ID,12650,,,unresolved,True,False,False,False,1,1.439397000009194
+agent,gt:1011:325089#dup,duplicate_record,anticipated,_record,REMOVE (copy of gt:1011:325089),exact copy,,dropped,True,True,True,False,1,2.3648289580014534
+agent,gt:0910:487961,encoding_error,anticipated,Description,HOME SMALL WOOD LETTERS,HOME SMALLÂ WOOD LETTERS,  ,resolved,True,True,False,True,1,2.2627907909918576
+agent,gt:1011:524102,currency_symbol,anticipated,Price,3.95,£3.95,3.95,resolved,True,True,True,False,2,4.839799208013574
+agent,gt:0910:481972,type_mismatch,anticipated,Quantity,24,24 units,24,resolved,True,True,True,False,2,5.026268457993865
+agent,gt:1011:259841,null_injection,unrecoverable,Customer ID,17790,,,unresolved,True,False,False,False,1,1.8945149169885553
+agent,gt:0910:439964#dup,duplicate_record,anticipated,_record,REMOVE (copy of gt:0910:439964),exact copy,,dropped,True,True,True,False,1,2.376305624988163
+agent,gt:0910:243499,encoding_error,anticipated,Description,PINK SPOTTY BOWL,PINK SPOTTY� BOWL,PINK SPOTTY BOWL,resolved,True,True,True,False,1,2.3751877500035334
+agent,gt:1011:421941,currency_symbol,anticipated,Price,0.19,£ 0.19,0.19,resolved,True,True,True,False,2,4.619196916988585
+agent,gt:0910:85185,type_mismatch,novel,Quantity,12,twelve,,unresolved,True,False,False,False,3,7.389688333001686
+agent,gt:0910:393025,null_injection,unrecoverable,Customer ID,12409,,,unresolved,True,False,False,False,1,1.7847606670111418
+agent,gt:1011:497750#dup,duplicate_record,anticipated,_record,REMOVE (copy of gt:1011:497750),exact copy,,dropped,True,True,True,False,1,2.2216837920132093
+agent,gt:0910:519270,encoding_error,anticipated,Description,HEART OF WICKER SMALL,HEART OFÂ WICKER SMALL,HEART OF WICKER SMALL,resolved,True,True,True,False,1,2.440745333005907
+agent,gt:0910:410178,currency_symbol,anticipated,Price,1.69,$ 1.69,1.69,resolved,True,True,True,False,2,5.052507750020595
+agent,gt:1011:382401,type_mismatch,anticipated,Quantity,24,24 units,24,resolved,True,True,True,False,2,4.193555208010366
+agent,gt:1011:316080,null_injection,unrecoverable,Customer ID,16806,,,unresolved,True,False,False,False,1,1.8632672079838812
+agent,gt:1011:486682#dup,duplicate_record,anticipated,_record,REMOVE (copy of gt:1011:486682),exact copy,,dropped,True,True,True,False,1,2.422734166000737
+agent,gt:0910:424260,encoding_error,anticipated,Description,RETROSPOT LARGE MILK JUG,RETROSPOT� LARGE MILK JUG,RETROSPOT LARGE MILK JUG,resolved,True,True,True,False,1,2.6526369580242317
+agent,gt:1011:247430,currency_symbol,anticipated,Price,16.95,£ 16.95,16.95,resolved,True,True,True,False,2,4.695539457985433
+agent,gt:0910:72224,type_mismatch,anticipated,Quantity,6,6 pcs,6,resolved,True,True,True,False,2,4.933890916989185
+agent,gt:1011:33572,null_injection,unrecoverable,Customer ID,16560,,,unresolved,True,False,False,False,1,1.931388540979242
+agent,gt:0910:153907#dup,duplicate_record,anticipated,_record,REMOVE (copy of gt:0910:153907),exact copy,,dropped,True,True,True,False,1,2.100294917006977
+agent,gt:0910:166942,encoding_error,anticipated,Description,RED RETROSPOT PICNIC BAG,REDâ€™ RETROSPOT PICNIC BAG,RED RETROSPOT PICNIC BAG,resolved,True,True,True,False,1,2.4477190419856925
+agent,gt:0910:397601,currency_symbol,novel,Price,1.65,£1-65,165,resolved,True,True,False,True,1,3.547675417008577
+agent,gt:0910:408873,type_mismatch,anticipated,Quantity,4,qty:4,4,resolved,True,True,True,False,1,2.2248508330085315
+agent,gt:0910:122775,null_injection,unrecoverable,Customer ID,18178,,,unresolved,True,False,False,False,1,1.9629063329775818
+agent,gt:1011:154317#dup,duplicate_record,anticipated,_record,REMOVE (copy of gt:1011:154317),exact copy,,dropped,True,True,True,False,1,2.140755290980451
+agent,gt:1011:125727,encoding_error,anticipated,Description,"HOOK, 1 HANGER ,MAGIC GARDEN","HOOK, 1 HANGER ,MAGICÃ¨ GARDEN","HOOK, 1 HANGER ,MAGIC GARDEN",resolved,True,True,True,False,1,2.6296058330044616
+agent,gt:0910:342455,currency_symbol,anticipated,Price,1.25,£1.25,1.25,resolved,True,True,True,False,2,5.3628715419908985
+agent,gt:1011:91637,type_mismatch,novel,Quantity,12,twelve,12,resolved,True,True,True,False,2,4.715764000022318
+agent,gt:1011:188927,null_injection,unrecoverable,Customer ID,15529,,,unresolved,True,False,False,False,1,2.1180008329974953
+agent,gt:0910:290978#dup,duplicate_record,anticipated,_record,REMOVE (copy of gt:0910:290978),exact copy,,dropped,True,True,True,False,1,1.7472788330051117
+agent,gt:1011:225785,encoding_error,anticipated,Description,12 RED ROSE PEG PLACE SETTINGS,12 RED ROSE PEG� PLACE SETTINGS,12 RED ROSE PEG PLACE SETTINGS,resolved,True,True,True,False,1,2.196743125008652
+agent,gt:0910:357848,currency_symbol,novel,Price,2.1,£2-1,21,resolved,True,True,False,True,1,2.3674819999723695
+agent,gt:1011:209582,type_mismatch,novel,Quantity,12,twelve,12,resolved,True,True,True,False,3,6.747339249996003
+agent,gt:0910:376858,null_injection,unrecoverable,Customer ID,12511,,,unresolved,True,False,False,False,1,2.066379625000991
+agent,gt:1011:331207#dup,duplicate_record,anticipated,_record,REMOVE (copy of gt:1011:331207),exact copy,,dropped,True,True,True,False,1,1.9051591670140624
+agent,gt:0910:183470,encoding_error,anticipated,Description,LARGE RED RETROSPOT WINDMILL,LARGE RED RETROSPOTÃ¨ WINDMILL,LARGE RED RETROSPOT WINDMILL,resolved,True,True,True,False,1,2.0342616669950075
+agent,gt:1011:310259,currency_symbol,anticipated,Price,0.39,£ 0.39,0.39,resolved,True,True,True,False,2,4.519324624998262
+agent,gt:0910:35300,type_mismatch,anticipated,Quantity,48,48 units,48,resolved,True,True,True,False,2,4.740350458014291
+agent,gt:1011:101862,null_injection,unrecoverable,Customer ID,13345,,,unresolved,True,False,False,False,1,2.23525874997722
+agent,gt:1011:454784#dup,duplicate_record,anticipated,_record,REMOVE (copy of gt:1011:454784),exact copy,,dropped,True,True,True,False,1,2.240451290999772
+agent,gt:0910:127281,encoding_error,anticipated,Description,RABBIT  DESIGN  COTTON TOTE BAG,RABBIT  DESIGNÂ  COTTON TOTE BAG,,unresolved,True,False,False,False,3,8.801373207999859

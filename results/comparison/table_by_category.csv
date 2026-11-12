@@ -1,0 +1,6 @@
+Category,Faults,Baseline correct,Agent correct,Baseline silent,Agent silent
+currency symbol,40,27 (68%),27 (68%),13,13
+type mismatch,40,24 (60%),28 (70%),0,0
+null injection,40,0 (0%),0 (0%),40,0
+duplicate record,40,40 (100%),40 (100%),0,0
+encoding error,40,40 (100%),21 (52%),0,16

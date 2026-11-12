@@ -1,0 +1,8 @@
+Metric,Rule-based baseline,Agentic (GPT-4o-mini),Difference
+Detection rate,100.0%,100.0%,+0.0 pp
+Auto-resolution rate,92.0%,72.5%,-19.5 pp
+Repair accuracy (of resolved),71.2%,80.0%,+8.8 pp
+End-to-end accuracy (of injected),65.5%,58.0%,-7.5 pp
+Correct repairs (count),131,116,-15
+Silent corruptions (count),53,29,-24
+Mean latency per record,0.53 ms,3.24 s,"x6,161"

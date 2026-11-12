@@ -1,0 +1,9 @@
+{
+  "pairs": 200,
+  "both_correct": 112,
+  "both_wrong": 65,
+  "baseline_only_correct": 19,
+  "agent_only_correct": 4,
+  "p_value_exact": 0.002599477767944336,
+  "significant_at_0.05": true
+}
