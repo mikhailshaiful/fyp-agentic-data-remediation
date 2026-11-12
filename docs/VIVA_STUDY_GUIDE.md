@@ -435,3 +435,17 @@ Do not claim more autonomy than this.
 **Other weak points to be ready for:** answers are not perfectly deterministic even at temperature 0; OpenAI can
 change or retire the model; records are sent to an external API (privacy); the "reasoning" field is the model's
 own explanation, not proof of why it chose.
+
+
+## 13. The dashboard (Session 9)
+- **Purpose:** operational oversight for a data engineer, showing what the agent did and why, and what still
+  needs a human. It reads the warehouse, the audit log and the quarantine file, and never writes.
+- **Why per-record metrics:** the auto-resolution rate counts distinct records (resolved / processed). A record
+  fixed on attempt 3 is one success, not one in three. The old "total interventions" (attempts) was removed for
+  that reason.
+- **Auditability:** every attempt stores the function, target column, parameters, the agent's reasoning,
+  pass/fail and the attempt number. The record inspector shows before/after values and every attempt, which
+  answers "why did the AI change this value?".
+- **Escalated vs unresolved:** escalated means the agent *declined* to repair (the new action). Unresolved means
+  no fix passed the rules within 3 attempts. Both go to an engineer.
+- **Demo mode:** scripted preview data, clearly bannered, never in the database, never reported as results.

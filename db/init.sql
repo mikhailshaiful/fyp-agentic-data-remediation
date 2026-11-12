@@ -26,5 +26,7 @@ CREATE TABLE IF NOT EXISTS audit_log (
     parameters JSONB,
     passed_validation BOOLEAN,
     attempt_number INTEGER,
-    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    target_column VARCHAR(100),   -- column the agent chose to repair (added 12 Nov 2026)
+    reasoning TEXT                -- the agent's own explanation of its decision (added 12 Nov 2026)
 );

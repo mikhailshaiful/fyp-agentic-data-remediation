@@ -1,6 +1,17 @@
+# Light, neutral enterprise theme (12 Nov 2026 redesign). Accent = data-viz blue slot 1.
 [theme]
-primaryColor = "#38bdf8"
-backgroundColor = "#0f172a"
-secondaryBackgroundColor = "#1e293b"
-textColor = "#f8fafc"
+base = "light"
+primaryColor = "#2a78d6"
+backgroundColor = "#f6f6f3"
+secondaryBackgroundColor = "#efeeea"
+textColor = "#15171a"
+borderColor = "#e3e2dc"
+showWidgetBorder = true
+baseRadius = "medium"
 font = "sans serif"
+
+[client]
+toolbarMode = "minimal"
+
+[browser]
+gatherUsageStats = false

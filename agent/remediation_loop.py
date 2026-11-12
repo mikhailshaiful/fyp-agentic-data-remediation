@@ -34,6 +34,15 @@ def load_resolved_row(engine, cleaned_row, record_key):
                      {"k": record_key})
         clean_df.to_sql('clean_data', conn, if_exists='append', index=False)
 
+def ensure_audit_columns(engine):
+    """Add the reasoning/target_column audit fields to an older audit_log table.
+    Non-destructive: only adds nullable columns if they are missing."""
+    from sqlalchemy import text
+    with engine.begin() as conn:
+        conn.execute(text("ALTER TABLE audit_log ADD COLUMN IF NOT EXISTS target_column VARCHAR(100)"))
+        conn.execute(text("ALTER TABLE audit_log ADD COLUMN IF NOT EXISTS reasoning TEXT"))
+
+
 def build_sandbox_image(client):
     """Builds the sandbox docker image if it doesn't exist."""
     print("Building sandbox Docker image...")
@@ -133,6 +142,9 @@ def run_remediation_loop():
         print(f"Failed to connect to Postgres: {e}")
         engine = None
         
+    if engine is not None:
+        ensure_audit_columns(engine)
+
     resolved_count = 0
     unresolved_count = 0
     
@@ -168,11 +180,13 @@ def run_remediation_loop():
                     if engine:
                         pd.DataFrame([{
                             'record_id': record_id,
-                            'fault_trace': f"Escalated by agent: {decision.reasoning}",
+                            'fault_trace': current_error_trace,
                             'function_selected': 'escalate',
                             'parameters': json.dumps({}),
                             'passed_validation': False,
-                            'attempt_number': attempt
+                            'attempt_number': attempt,
+                            'target_column': getattr(decision, 'target_column', None),
+                            'reasoning': getattr(decision, 'reasoning', None),
                         }]).to_sql('audit_log', engine, if_exists='append', index=False)
                     break
                 
@@ -196,7 +210,9 @@ def run_remediation_loop():
                             'function_selected': decision.function_name,
                             'parameters': json.dumps(decision.parameters),
                             'passed_validation': False,
-                            'attempt_number': attempt
+                            'attempt_number': attempt,
+                            'target_column': getattr(decision, 'target_column', None),
+                            'reasoning': getattr(decision, 'reasoning', None),
                         }]).to_sql('audit_log', engine, if_exists='append', index=False)
                     continue
 
@@ -212,7 +228,9 @@ def run_remediation_loop():
                             'function_selected': decision.function_name,
                             'parameters': json.dumps(decision.parameters),
                             'passed_validation': is_duplicate,
-                            'attempt_number': attempt
+                            'attempt_number': attempt,
+                            'target_column': getattr(decision, 'target_column', None),
+                            'reasoning': getattr(decision, 'reasoning', None),
                         }]).to_sql('audit_log', engine, if_exists='append', index=False)
                     if is_duplicate:
                         print("    SUCCESS: duplicate record removed.")
@@ -235,7 +253,9 @@ def run_remediation_loop():
                         'function_selected': decision.function_name,
                         'parameters': json.dumps(decision.parameters),
                         'passed_validation': is_valid,
-                        'attempt_number': attempt
+                        'attempt_number': attempt,
+                            'target_column': getattr(decision, 'target_column', None),
+                            'reasoning': getattr(decision, 'reasoning', None),
                     }]).to_sql('audit_log', engine, if_exists='append', index=False)
                 
                 if is_valid:
@@ -267,7 +287,9 @@ def run_remediation_loop():
                         'function_selected': func_selected,
                         'parameters': json.dumps(params),
                         'passed_validation': False,
-                        'attempt_number': attempt
+                        'attempt_number': attempt,
+                            'target_column': getattr(decision, 'target_column', None),
+                            'reasoning': getattr(decision, 'reasoning', None),
                     }]).to_sql('audit_log', engine, if_exists='append', index=False)
         
         if is_resolved:

@@ -459,3 +459,49 @@ fifth change from the interim design (Table 3.6).
   Backup: `render/Dissertation_22006311_backup_before_escalate_edits.docx`. Of the embedded images, only Figure 3.2
   (`image4.png`) changed. The ink signature and the other images are byte-identical. The PDF check shows the
   Table 3.6 row, the new Figure 3.2 and Appendix D as intended. The References still end by page 42 (with markup).
+
+## Session 9 — 12 Nov 2026: dashboard redesign (student's request: professional, sleek, no clutter)
+**Files:** `dashboard/app.py` (rewritten), new `dashboard/metrics.py` (data loading and per-record metrics), new
+`dashboard/demo_data.py` (preview data), `.streamlit/config.toml` (new theme). The dashboard only reads data;
+evaluation code and results are untouched.
+
+**What it shows (top to bottom):**
+1. A header with a live/demo status and the last refresh time, plus a refresh button.
+2. Four indicator cards: warehouse records, quarantined records (with the number awaiting remediation),
+   auto-resolution rate (per distinct record, with the first-attempt count), and records escalated to an engineer
+   (split into declined by the agent and unresolved after 3 attempts).
+3. Remediation outcomes: one segmented bar for every quarantined record (resolved, escalated by the agent,
+   unresolved after retries, awaiting). Status colours always come with an icon, a label and a count.
+4. Two charts: faults by column, and repairs applied by each library function (only fixes that passed
+   re-validation). A single blue colour is used, with value labels and hover tooltips.
+5. An audit trail tab: filter by outcome, search, and select a row to open a record inspector showing the
+   original error, the quarantined values (faulty field in red), the values after remediation (or why the record
+   was not loaded) and each agent attempt with its parameters and reasoning.
+6. A warehouse tab: the latest 500 rows of clean_data, with a filter for rows repaired automatically.
+
+**Removed clutter:** the old "Total AI interventions" count (per attempt, which is misleading next to
+per-record metrics), the colour-coded raw log, and the emojis.
+
+**Design rules followed:** light neutral theme, one accent colour, a fixed status palette never used alone,
+thin bars, recessive grid, no dual axes, empty states, and a single-column layout on phones.
+
+**Demo mode (`?demo=1` or `DASHBOARD_DEMO=1`):** because `audit_log` is empty until the real run, demo mode builds
+*scripted* attempts from the real quarantine file (duplicates removed, missing Customer ID escalated, negative
+quantities escalated, a few running out of retries, 8 left awaiting). A permanent banner says it is not an
+experimental result. Nothing is written to the database. It must never be used for the dissertation figure
+(§4.4.6 needs the real run).
+
+**Audit log extended (non-destructive):** `audit_log` gains two nullable columns, `target_column` and `reasoning`.
+They were added to `db/init.sql`, added to the existing table with `ADD COLUMN IF NOT EXISTS`, and written by
+`agent/remediation_loop.py` on every attempt, so the inspector can show *why* the agent acted. No rows were
+changed. An escalation now logs the original fault trace (the reasoning has its own column).
+
+**Dissertation:** §3.6.5 updated as tracked changes by "Claude" to describe the new audit fields and dashboard.
+Backup: `render/Dissertation_22006311_backup_before_dashboard_text.docx`.
+
+**Checked in the browser pane:** demo and live modes, at laptop (1366 px) and phone (375 px) widths, the audit
+filter, the record inspector (escalated and unresolved records) and the warehouse tab. No errors in the
+dashboard log.
+
+**To run:** `venv/bin/streamlit run dashboard/app.py`. Restart any already-running instance, because the theme
+file is read only at start-up.
