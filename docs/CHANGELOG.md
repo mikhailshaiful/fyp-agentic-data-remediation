@@ -397,3 +397,26 @@ Read from the saved .docx: tracked changes (all by the student), plus a comparis
 - Layout unaffected: still 57 pages and Chapters 1–5 on the same pages.
 - `render.sh` no longer updates the TOC: that step crashed Word on the edited copy (ink + tracked changes). It now
   only exports a PDF of a temporary copy. The student's open document was never touched.
+
+### 8.2 Colons replaced with conjunctions (student request, 12 Nov 2026, 11:01)
+The student found that colons used to complete sentences made the text read as machine-written, and asked for
+them to be replaced with conjunctions or suitable words, keeping the guideline format and rubric.
+- **How:** 68 rewrites applied directly to the master copy as **tracked changes by author "Claude"**, so each
+  one can be accepted or rejected in Word. The student's own tracked changes and ink signature were not
+  touched; the ink files, images, styles and settings are byte-identical to before.
+- **Backup:** `FYP docs/dissertation/render/Dissertation_22006311_backup_before_colon_edits.docx` (the 00:38
+  save).
+- **Patterns used:** "X: list" → "X, which are / namely / consisting of …"; "X: reason" → "X, since / because /
+  so …"; "X: example" → "X. For example, …"; "… as follows:" → "… are listed below." The italic threat labels in
+  §3.8.4 now read "*Internal* validity is threatened because …". Heading 2.6 is now "Safety of Agent Actions
+  through Constrained Tools and Sandboxing", with the TOC entry changed to match. Passive voice is kept
+  throughout (guideline §6.4).
+- **Covered:** the abstract, Chapters 1–5, the nomenclature, Appendix D, and table cells in Tables 2.1, 3.1 and 3.2.
+- **Colons kept on purpose:** the IEEE reference list (required by the style), record keys (`gt:0910:…`), times,
+  the JSON error example, `python:3.11-slim`, `qty:{q}`, the [PENDING: …] notes (to be replaced), and the RQ1–RQ3
+  labels. Colons inside the diagram images (Figures 3.1 and 3.2) were not changed.
+- **Page count:** with deletions still showing as markup, the References end on page 42. After the changes are
+  accepted they will end on page 42 or earlier (previously 41 of the 50 allowed pages).
+- **Word automation:** Word stopped responding while exporting temporary copies, leaving windows
+  `_render_copy.docx` and `_accepted_copy.docx` open. These are disposable copies, and the student should close them
+  without saving. `render.sh` now uses the name `_pdf_export_copy.docx`.

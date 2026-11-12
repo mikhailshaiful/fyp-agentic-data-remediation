@@ -207,6 +207,9 @@ or the LLM. Its rules were fixed **before** any agent results existed.
 - **External:** one dataset and synthetic faults; real-world fault mixes may differ.
 - **Construct:** exact-match accuracy is strict (a semantically fine repair with different formatting counts as wrong).
 - **Statistical:** 40 faults per category (13–16 novel) is small; report counts, not just percentages.
+- The full names, as written in dissertation §3.8.4 (12 Nov wording): *internal validity* (is the effect caused
+  by the agent?), *external validity* (does it generalise?), *construct validity* (does the metric measure what
+  we claim?), *statistical conclusion validity* (is the sample large enough to trust the difference?).
 
 ### 6.7 Baseline results so far
 Detection 100%, 0 false positives · auto-resolution 92.0% · repair accuracy 71.2% · end-to-end 65.5% ·
