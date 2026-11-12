@@ -605,3 +605,12 @@ file is read only at start-up.
 - Checked first: the master was still the 19:42 save, so none of the Session 12 fixes (semester, Figure 4.2–4.4 caption style, 27 → 22) are in it yet. Word's AutoRecovery folder was emptied when Word closed; the 21:45 copy in `AutoRecovery_backup_2145/` was compared by text and shows no edits missing from the saved file.
 - Word had no documents open. Backup: `render/Dissertation_22006311_backup_before_trackchanges_off.docx`. Only change: removed `<w:trackRevisions/>` from `word/settings.xml` (the Track Changes switch). Verified that no other part of the file changed. The 286 insertions and 178 deletions already tracked remain and still have to be accepted (Review → Accept → Accept All Changes).
 - Noted for the student, not changed: their own edit in §1.1 reads "a detect-and-halt model where if a violation is reported, …" ("in which, if a violation is reported, …" reads better).
+
+### 12.5 Dissertation fixes applied (student request, 23:41)
+- Word had no documents open. Backup: `render/Dissertation_22006311_backup_before_session12_fixes.docx`. All edits are tracked changes, author "Claude" (18 revision marks), so they are accepted with Accept All.
+- Title page, both places: "[SEPTEMBER 2026: confirm semester]" (yellow) → "SEPTEMBER 2026" (bold, no highlight), as confirmed by the student.
+- §4.4.5: "Twenty-seven … were resolved in this way" → "Twenty-two … were repaired correctly in this way". §4.5: "including 27 currency repairs" → "including 22 currency repairs".
+- Figures 4.2, 4.3, 4.4 captions: style TOC1 → FigureCaption (tracked as a formatting change), so they are centred and will appear in the List of Figures after Update Field.
+- Only `word/document.xml` changed; Track Changes stays off. Checked by opening a copy in Word (no accept / no field update, which crashed Word earlier) and exporting a PDF: the captions are centred and Word lists "Formatted: FigureCaption".
+- A first repack attempt (reusing the old zip entry records) produced a file Python's strict reader rejected; it was discarded before reaching the master. The master was never in a broken state.
+- Remaining for the student: Review → Accept All Changes; right-click TOC / List of Figures / List of Tables → Update Field (Entire table); check the page count (body must stay within 50 pages); supervisor signature.
