@@ -455,3 +455,7 @@ fifth change from the interim design (Table 3.6).
 - Appendix D: the code listing is re-synced with the new prompt.
 - Figure 3.2: regenerated with a dashed "escalate" path from the agent's decision to UNRESOLVED
   (`make_figures.py`). The image replacement cannot be tracked by Word.
+- **Applied 12 Nov 2026** after the student saved and closed Word; the file was unchanged since the colon edits.
+  Backup: `render/Dissertation_22006311_backup_before_escalate_edits.docx`. Of the embedded images, only Figure 3.2
+  (`image4.png`) changed. The ink signature and the other images are byte-identical. The PDF check shows the
+  Table 3.6 row, the new Figure 3.2 and Appendix D as intended. The References still end by page 42 (with markup).
