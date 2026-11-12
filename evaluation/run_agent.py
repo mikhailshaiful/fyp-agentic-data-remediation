@@ -107,6 +107,10 @@ class OpenAIAgent:
         except (openai.APIConnectionError, openai.AuthenticationError,
                 openai.PermissionDeniedError) as e:
             raise StopRun(f"OpenAI API unavailable: {type(e).__name__}: {e}") from e
+        except openai.BadRequestError as e:
+            # HTTP 400 = OUR request is malformed (e.g. a schema OpenAI rejects). That is a
+            # harness bug, not an agent decision, so it must not be scored as an agent failure.
+            raise StopRun(f"OpenAI rejected the request (harness bug, not an agent failure): {e}") from e
         # Anything else (e.g. an output that does not fit the schema) is the
         # agent's own failure and is counted as a failed attempt by the caller.
 

@@ -505,3 +505,12 @@ dashboard log.
 
 **To run:** `venv/bin/streamlit run dashboard/app.py`. Restart any already-running instance, because the theme
 file is read only at start-up.
+
+## Session 10 — 12 Nov 2026: first real API calls (credits added)
+
+### 10.1 3-record smoke test exposed three problems (fixed before any scored run)
+1. **Schema rejected by OpenAI (HTTP 400).** `parameters: dict` is a free-form object, which OpenAI's strict Structured Outputs refuses. All 3 records failed without the model ever deciding anything. *Fix:* `agent/diagnoser.py` now has a typed `FunctionParameters` model (pattern, replacement, target_type, impute_value, subset_columns; unused = null). `to_decision()` converts it back to a plain dict holding only the keys the chosen function accepts, so the sandbox, loops and audit log are unchanged.
+2. **Harness flaw:** an HTTP 400 (our bug) was being counted as a failed *agent* attempt. *Fix:* `evaluation/run_agent.py` now treats `openai.BadRequestError` as `StopRun` (infrastructure, never scored).
+3. **Malformed values and placeholder fabrication.** Even with `strict=True` (now set explicitly; LangChain sent `strict: None`), the model filled a missing Customer ID with `"Unknown},"`. The old prompt itself named "'Unknown'," as an example of what not to do, which primed exactly that output. *Fix:* the escalate rule was rewritten as a positive decision procedure with no example placeholders. Tested on **synthetic rows only** (not the evaluation set), 2 repeats: missing Customer ID → escalate 4/4.
+- The 3 invalid smoke-test entries were discarded with `--fresh`; they are not results. Mock regression still gives 184 / 131 / 53 / 0 FP.
+- **Disclosure:** the 3 smoke-test records were drawn from the 200 evaluation faults, so the escalate-wording change was made after seeing one evaluation record. Report this in Table 3.6.
