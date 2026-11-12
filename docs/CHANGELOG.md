@@ -555,3 +555,24 @@ file is read only at start-up.
 - Earlier insertions of mine were amended with nested tracked deletions, not rewritten, so their history stays visible. Validator: all checks passed, every change tracked.
 - PDF export: Ch1–References now end on printed page **49 of 50**. Tight; Figure 4.4 can be reduced if the user adds anything.
 - **For the user to check:** exact API cost on platform.openai.com → Usage (text says "less than US$0.10"); whether to replace Figure 4.4 with a sharper retina screenshot; update the TOC / List of Figures in Word (right-click → Update Field).
+
+## Session 11 — 12 Nov 2026: technical paper (FYP2, due 14 Nov)
+
+### 11.1 Rules taken from `FYP Guidelines.pdf` (read again before writing)
+- §5.9 sections: Abstract, Keywords, Introduction, Literature Review, Methodology, Results, Discussion, Conclusions, References, Acknowledgment.
+- §6.2: abstract < 300 words; 6 keywords; Times New Roman 11; 1.5 spacing; margins 1 in all round; one column; equations in Word/MathType format; figures and tables labelled and embedded; figures also attached separately as JPEG; IEEE references, every reference cited and vice versa.
+- §6.4(c): technical paper **maximum 6 pages**. Appendix 10-1 (sample): title < 15 words; writer, affiliation, corresponding e-mail; abstract single spaced, no citations; keywords must not repeat title words; justified, flush left, one blank line between paragraphs; max 3 heading levels; table title above (11 pt, single spaced), figure title below (10 pt); figures JPEG 300 dpi; Acknowledgment before References.
+- Form 15 (score sheet): Abstract ×1, Background/problem/objectives/scope/relevancy/feasibility ×1, Literature review ×1, References ×1, Methodology ×1, **Results and discussion ×2**, Conclusions ×1, Format ×1, English ×1.
+
+### 11.2 What was built (all in the git-ignored `FYP docs/technical_paper/`, because it holds the student's name and ID)
+- `TechnicalPaper_22006311.docx` (+ PDF exported through Word): **6 pages** including references; title 13 words; abstract 222 words; keywords "Large language models; Error repair; Silent corruption; Fault injection; Sandboxing; Human-in-the-loop" (script checks no word repeats the title); 19 IEEE references, all cited (entries reused from the dissertation's checked `refs.js`).
+- `figures/Figure1_architecture.jpg` (dissertation Fig 3.1 drawing) and `figures/Figure2_outcomes_by_category.jpg` (new: correct / silent corruption / escalated per category, baseline vs agent side by side, from `results/*_per_record.csv`), both JPEG 300 dpi, for separate submission.
+- `build/paper.js` (all content + format rules), `build/make_paper_figures.py`, `build/render.sh`.
+- Every number matches the dissertation and `results/` (116 vs 131 correct, 29 vs 53 silent, 72.5% vs 92.0% resolved, p = 0.0026, 3.24 s vs 0.53 ms, 282 calls). No mock result is reported as an agent result.
+
+### 11.3 Fitting 6 pages
+- First draft was 10 pages at the mandatory 1.5 spacing. Cut by condensing every section (rubric items kept), folding the fault-category table into the text, merging Equations (1)–(3) onto one line, and reducing references 29 → 19. The guideline's spacing, font and paragraph gap were **not** changed to save space.
+- Word's sandbox refuses AppleScript "save as PDF" into a new folder; the render script exports into Word's container folder and moves the PDF.
+
+### 11.4 Open points for the student (guideline unclear or information missing)
+- Corresponding e-mail (yellow placeholder); whether the supervisor is listed as co-author; whether the 6-page limit includes references (assumed yes); the sample's "5,000 words" vs §6.4(c) "6 pages" (followed the stricter 6 pages); reference font/spacing not specified (11 pt single used); Acknowledgment order (§5.9 lists it last, the sample puts it before References — sample followed).

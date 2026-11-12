@@ -475,3 +475,14 @@ McNemar exact: baseline-only correct 19, agent-only 4, **p = 0.0026** → the ba
 - **"Did the retries help?"** Yes: 48 of 145 resolutions came after a failed attempt, 41 correct (27 currency repairs on attempt 2). This supports Huang et al.: self-correction works with **external** feedback (here, the validation rules plus what the last fix did).
 - **"What happened on the real data?"** 46 of 76 native faults are returns (negative quantity) — not errors, a warehouse policy question. The agent tried to set quantity = 1 (fabrication!), but null-impute only fills empty values and re-validation rejected it, so nothing wrong was loaded. Lesson: the safety layers caught what the model's judgement missed; such records should be routed, not repaired.
 - **"Is 3.24 s per record acceptable?"** For a daily batch, yes (200 records ≈ 11 min, < US$0.10). For streaming, no. Only 17% of the time is the safety layers.
+
+## 15. The technical paper (Session 11, 12 Nov 2026)
+
+The paper is the dissertation in 6 pages. If asked about it, the key points are the same as §14, but know these paper-specific choices:
+
+- **One-sentence message (same as the dissertation):** a constrained, verified LLM agent is safer than static rules (29 vs 53 silent corruptions, all 40 unrecoverable IDs escalated) but not more accurate (116 vs 131 correct, p = 0.0026).
+- **Figure 2** is new: for each of the five fault categories it shows correct / silent corruption / escalated for both methods side by side. Read it as: the null-injection row flips from all red (baseline invents "UNKNOWN") to all yellow (agent escalates); the encoding row is the agent's weakness (16 silent).
+- **Equations (1)–(3):** R = N_res / N_inj, A = N_cor / N_res, S = N_res − N_cor. A resolved record that is not correct is, by definition, a silent corruption, because it passed every validation rule.
+- **Equation (4):** exact McNemar, two-sided, b = 19 baseline-only correct, c = 4 agent-only correct: p = 2 × Σ_{k=0..4} C(23, k) / 2^23 = 0.0026.
+- **Why fewer references than the dissertation (19 vs 52):** the 6-page limit includes the reference list; the paper keeps the sources each argument needs.
+- **Expected question:** "Why is the auto-resolution rate misleading?" → because re-validation guarantees validity, not accuracy; 53 of the baseline's 184 resolutions were wrong values that no downstream check can see.
