@@ -617,3 +617,11 @@ file is read only at start-up.
 
 ### 12.6 Technical paper: corresponding e-mail filled in (student request, 23:53)
 - The yellow placeholder was replaced with the student's UTP e-mail, as given by the student (address kept out of this public-facing log; it is only in the git-ignored paper). `build/paper.js` edited, .docx rebuilt, PDF re-exported through Word (no documents were open): still **6 pages**, no highlighted placeholders left, self-checks pass.
+
+## Session 13 — 13 Nov 2026: technical paper single-author
+
+### 13.1 Supervisor removed as co-author (student request, 10:45)
+- `build/paper.js`: author line is now the student alone; the "1" affiliation superscripts were dropped (only one author and one affiliation remain).
+- Acknowledgment changed from "The authors thank Universiti Teknologi PETRONAS…" to "The author thanks [the supervisor, by name] for supervising this Final Year Project, and Universiti Teknologi PETRONAS for supporting it."
+- .docx rebuilt; self-checks pass (title 13 words, abstract 222 words, 6 keywords, 19 references). **PDF not yet re-exported**: Word had the dissertation open, and Word is not automated while the student has a document open.
+- Backups of the previous paper.js, .docx and PDF are kept in the session scratchpad.
