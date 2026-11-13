@@ -623,5 +623,5 @@ file is read only at start-up.
 ### 13.1 Supervisor removed as co-author (student request, 10:45)
 - `build/paper.js`: author line is now the student alone; the "1" affiliation superscripts were dropped (only one author and one affiliation remain).
 - Acknowledgment changed from "The authors thank Universiti Teknologi PETRONAS…" to "The author thanks [the supervisor, by name] for supervising this Final Year Project, and Universiti Teknologi PETRONAS for supporting it."
-- .docx rebuilt; self-checks pass (title 13 words, abstract 222 words, 6 keywords, 19 references). **PDF not yet re-exported**: Word had the dissertation open, and Word is not automated while the student has a document open.
+- .docx rebuilt; self-checks pass (title 13 words, abstract 222 words, 6 keywords, 19 references). The PDF was re-exported at 11:03, after the student closed Word: still **6 pages**; the supervisor's name now appears only in the Acknowledgment (p5).
 - Backups of the previous paper.js, .docx and PDF are kept in the session scratchpad.
