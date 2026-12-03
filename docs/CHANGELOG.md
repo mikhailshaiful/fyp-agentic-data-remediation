@@ -282,7 +282,7 @@ venv/bin/python -m evaluation.compare
 
 ## Session 7 — 11 Nov 2026: dissertation draft (chapters that do not depend on agent results)
 
-**Where:** `FYP docs/dissertation/Dissertation_22006311.docx`. The build scripts are in
+**Where:** `FYP docs/dissertation/Dissertation.docx`. The build scripts are in
 `FYP docs/dissertation/build/` and the figures in `FYP docs/dissertation/figures/`. This folder is
 git-ignored because it holds your name, ID and signature fields. **It exists only on this Mac, so back it up.**
 
@@ -370,9 +370,9 @@ status colours + hatching + labels). No mock data is used in any figure.
   3. Reference [5] (Sambasivan et al.) had doubled quotation marks. The inner quote is now in single quotes.
 
 ## Session 8 — 12 Nov 2026: hand-over of the dissertation to manual editing
-- From 12 Nov 2026, **the student edits `Dissertation_22006311.docx` in Word** (with Track Changes on), for example
+- From 12 Nov 2026, **the student edits `Dissertation.docx` in Word** (with Track Changes on), for example
   to add signatures. That file is now the master copy and is never regenerated.
-- `build.js` now writes to `render/Dissertation_22006311_generated.docx` instead of the master. An accidental
+- `build.js` now writes to `render/Dissertation_generated.docx` instead of the master. An accidental
   rebuild therefore cannot overwrite the student's edits, and the generated file stays as Claude's original draft
   for comparison.
 - `render.sh` no longer rebuilds anything. It copies the master to a temporary file, has Word update the
@@ -404,7 +404,7 @@ them to be replaced with conjunctions or suitable words, keeping the guideline f
 - **How:** 68 rewrites applied directly to the master copy as **tracked changes by author "Claude"**, so each
   one can be accepted or rejected in Word. The student's own tracked changes and ink signature were not
   touched; the ink files, images, styles and settings are byte-identical to before.
-- **Backup:** `FYP docs/dissertation/render/Dissertation_22006311_backup_before_colon_edits.docx` (the 00:38
+- **Backup:** `FYP docs/dissertation/render/Dissertation_backup_before_colon_edits.docx` (the 00:38
   save).
 - **Patterns used:** "X: list" → "X, which are / namely / consisting of …"; "X: reason" → "X, since / because /
   so …"; "X: example" → "X. For example, …"; "… as follows:" → "… are listed below." The italic threat labels in
@@ -456,7 +456,7 @@ fifth change from the interim design (Table 3.6).
 - Figure 3.2: regenerated with a dashed "escalate" path from the agent's decision to UNRESOLVED
   (`make_figures.py`). The image replacement cannot be tracked by Word.
 - **Applied 12 Nov 2026** after the student saved and closed Word; the file was unchanged since the colon edits.
-  Backup: `render/Dissertation_22006311_backup_before_escalate_edits.docx`. Of the embedded images, only Figure 3.2
+  Backup: `render/Dissertation_backup_before_escalate_edits.docx`. Of the embedded images, only Figure 3.2
   (`image4.png`) changed. The ink signature and the other images are byte-identical. The PDF check shows the
   Table 3.6 row, the new Figure 3.2 and Appendix D as intended. The References still end by page 42 (with markup).
 
@@ -497,7 +497,7 @@ They were added to `db/init.sql`, added to the existing table with `ADD COLUMN I
 changed. An escalation now logs the original fault trace (the reasoning has its own column).
 
 **Dissertation:** §3.6.5 updated as tracked changes by "Claude" to describe the new audit fields and dashboard.
-Backup: `render/Dissertation_22006311_backup_before_dashboard_text.docx`.
+Backup: `render/Dissertation_backup_before_dashboard_text.docx`.
 
 **Checked in the browser pane:** demo and live modes, at laptop (1366 px) and phone (375 px) widths, the audit
 filter, the record inspector (escalated and unresolved records) and the warehouse tab. No errors in the
@@ -548,7 +548,7 @@ file is read only at start-up.
 - Postgres runs in UTC (`CURRENT_TIMESTAMP`), so the audit trail showed 11:30 while the header said 19:34. `dashboard/metrics.py` `load_live()` now converts `audit_log.created_at` from UTC to the machine's local time. `clean_data.resolved_at` was already local (`pd.Timestamp.now()`), so it is unchanged.
 
 ### 10.7 Dissertation results written into the master copy (tracked changes, author "Claude")
-- Backup first: `render/Dissertation_22006311_backup_before_results.docx` (master unchanged since 11:48; the `~$` lock file was stale from 11 Nov 22:43 and no process had the file open).
+- Backup first: `render/Dissertation_backup_before_results.docx` (master unchanged since 11:48; the `~$` lock file was stale from 11 Nov 22:43 and no process had the file open).
 - **Filled:** abstract results + conclusion (now 299 words, limit 300; two sentences shortened to fit), §4.1 run details (12 Nov, 282 calls, 1.41 per record, cost < US$0.10), Table 4.2 agent + difference columns (12 cells), §4.4 intro, §4.4.1–4.4.6, §4.5 Discussion (hypothesis, latency, CleanAgent/AI Committee, Huang et al. on retries, threats), §5.1 objectives (ii) and (iii) ("Objective (iii) was achieved"), §5.2 two new items (Safer parameter interface; Policy routing for native faults), placeholder removed.
 - **New figures:** Figure 4.2 (correct repairs per category, from `results/comparison/fig_accuracy_by_category.png`), Figure 4.3 (latency by stage, `fig_latency.png`), Figure 4.4 (live dashboard screenshot, 800 px, live mode not demo; copy in `figures/fig4_4_dashboard_live.png`).
 - **Method chapter kept in sync:** §3.6.2 (strict mode, nullable parameter fields; prompt decides "recoverable or escalate", Python regex syntax), §3.6.4 (new retry feedback), Table 3.6 sixth row (pre-run smoke-test corrections, with disclosure), "Five changes" → "Six changes", Appendix D re-synced with `agent/diagnoser.py` (43 → 88 lines).
@@ -565,7 +565,7 @@ file is read only at start-up.
 - Form 15 (score sheet): Abstract ×1, Background/problem/objectives/scope/relevancy/feasibility ×1, Literature review ×1, References ×1, Methodology ×1, **Results and discussion ×2**, Conclusions ×1, Format ×1, English ×1.
 
 ### 11.2 What was built (all in the git-ignored `FYP docs/technical_paper/`, because it holds the student's name and ID)
-- `TechnicalPaper_22006311.docx` (+ PDF exported through Word): **6 pages** including references; title 13 words; abstract 222 words; keywords "Large language models; Error repair; Silent corruption; Fault injection; Sandboxing; Human-in-the-loop" (script checks no word repeats the title); 19 IEEE references, all cited (entries reused from the dissertation's checked `refs.js`).
+- `TechnicalPaper.docx` (+ PDF exported through Word): **6 pages** including references; title 13 words; abstract 222 words; keywords "Large language models; Error repair; Silent corruption; Fault injection; Sandboxing; Human-in-the-loop" (script checks no word repeats the title); 19 IEEE references, all cited (entries reused from the dissertation's checked `refs.js`).
 - `figures/Figure1_architecture.jpg` (dissertation Fig 3.1 drawing) and `figures/Figure2_outcomes_by_category.jpg` (new: correct / silent corruption / escalated per category, baseline vs agent side by side, from `results/*_per_record.csv`), both JPEG 300 dpi, for separate submission.
 - `build/paper.js` (all content + format rules), `build/make_paper_figures.py`, `build/render.sh`.
 - Every number matches the dissertation and `results/` (116 vs 131 correct, 29 vs 53 silent, 72.5% vs 92.0% resolved, p = 0.0026, 3.24 s vs 0.53 ms, 282 calls). No mock result is reported as an agent result.
@@ -603,11 +603,11 @@ file is read only at start-up.
 
 ### 12.4 Track Changes switched off (student request, 23:38)
 - Checked first: the master was still the 19:42 save, so none of the Session 12 fixes (semester, Figure 4.2–4.4 caption style, 27 → 22) are in it yet. Word's AutoRecovery folder was emptied when Word closed; the 21:45 copy in `AutoRecovery_backup_2145/` was compared by text and shows no edits missing from the saved file.
-- Word had no documents open. Backup: `render/Dissertation_22006311_backup_before_trackchanges_off.docx`. Only change: removed `<w:trackRevisions/>` from `word/settings.xml` (the Track Changes switch). Verified that no other part of the file changed. The 286 insertions and 178 deletions already tracked remain and still have to be accepted (Review → Accept → Accept All Changes).
+- Word had no documents open. Backup: `render/Dissertation_backup_before_trackchanges_off.docx`. Only change: removed `<w:trackRevisions/>` from `word/settings.xml` (the Track Changes switch). Verified that no other part of the file changed. The 286 insertions and 178 deletions already tracked remain and still have to be accepted (Review → Accept → Accept All Changes).
 - Noted for the student, not changed: their own edit in §1.1 reads "a detect-and-halt model where if a violation is reported, …" ("in which, if a violation is reported, …" reads better).
 
 ### 12.5 Dissertation fixes applied (student request, 23:41)
-- Word had no documents open. Backup: `render/Dissertation_22006311_backup_before_session12_fixes.docx`. All edits are tracked changes, author "Claude" (18 revision marks), so they are accepted with Accept All.
+- Word had no documents open. Backup: `render/Dissertation_backup_before_session12_fixes.docx`. All edits are tracked changes, author "Claude" (18 revision marks), so they are accepted with Accept All.
 - Title page, both places: "[SEPTEMBER 2026: confirm semester]" (yellow) → "SEPTEMBER 2026" (bold, no highlight), as confirmed by the student.
 - §4.4.5: "Twenty-seven … were resolved in this way" → "Twenty-two … were repaired correctly in this way". §4.5: "including 27 currency repairs" → "including 22 currency repairs".
 - Figures 4.2, 4.3, 4.4 captions: style TOC1 → FigureCaption (tracked as a formatting change), so they are centred and will appear in the List of Figures after Update Field.

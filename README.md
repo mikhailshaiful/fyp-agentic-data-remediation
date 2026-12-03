@@ -1,6 +1,6 @@
 # Agentic AI Data Remediation System
 
-**Final Year Project — Mikhail Shaiful (22006311)**
+**Final Year Project — Mikhail Shaiful**
 
 Repository: https://github.com/mikhailshaiful/fyp-agentic-data-remediation (private)
 
