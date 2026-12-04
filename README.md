@@ -2,7 +2,7 @@
 
 **Final Year Project — Mikhail Shaiful**
 
-Repository: https://github.com/mikhailshaiful/fyp-agentic-data-remediation (private)
+Repository: https://github.com/mikhailshaiful/fyp-agentic-data-remediation
 
 Documentation: [Change log](docs/CHANGELOG.md) (every change, why, before/after) · [Viva study guide](docs/VIVA_STUDY_GUIDE.md) (all theory + likely questions)
 
